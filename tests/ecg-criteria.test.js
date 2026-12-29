@@ -1,5 +1,5 @@
 // Перевіряє, що кожен стан намальований відповідно до опублікованих ЕКГ-критеріїв.
-// Запуск: node --test tests/     (без залежностей; рушій береться прямо з index.html)
+// Запуск: node --test tests/ecg-criteria.test.js     (без залежностей; рушій береться прямо з index.html)
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -133,6 +133,13 @@ test(`Гіперкаліємія - ${LITFL('hyperkalaemia-ecg-library')}`, () =>
 });
 test('Стимуляція з верхівки ПШ - https://en.ecgpedia.org/wiki/Pacemaker https://www.ecgbook.com/ecg-localization-pacing/', () => {
  ['vvi','ddd'].forEach(m=>{ each(m, ['II','III','aVF','V1'], (x,n)=>assert.ok(x.net<-3, `${n}: QRS негативний`)); assert.ok(lead(m,'I').net>0 && lead(m,'V6').net>0); tUp(m, ['II','III','aVF','V1']); assert.ok(E.modelOf(m).qrs>=120); });
+});
+test('AAI: спайк перед кожним P, власний вузький QRS - https://en.ecgpedia.org/wiki/Pacemaker', () => {
+ const ev = run('aai', 75), sp = ev.filter(e=>e.spike).map(e=>e.at), p = pAt(ev), v = vAt(ev);
+ assert.ok(sp.length>10 && Math.abs(sp.length-p.length)<=1 && Math.abs(p.length-v.length)<=1, `спайків ${sp.length}, P ${p.length}, QRS ${v.length}`);
+ p.forEach(x=>assert.ok(sp.some(a=>x-a>=0 && x-a<=20), 'спайк безпосередньо перед P'));
+ assert.ok(E.modelOf('aai').qrs<120);
+ E.LEAD_NAMES.forEach(l=>assert.deepEqual(lead('aai',l).y, lead('normal',l).y, `${l}: шлуночковий комплекс як у нормі`));
 });
 test('Бівентрикулярна стимуляція - https://pmc.ncbi.nlm.nih.gov/articles/PMC5840759/', () => {
  assert.ok(lead('crt','V1').net>0 && lead('crt','I').q>0 && E.modelOf('crt').qrs<E.modelOf('ddd').qrs);
