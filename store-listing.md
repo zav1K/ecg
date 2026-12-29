@@ -14,10 +14,10 @@
 
 **Повний опис:**
 
-Живий, керований ЕКГ-монітор — а не просто банк статичних кейсів. ЕКГ-симулятор малює криву процедурно, у реальному часі: змінюй ЧСС повзунком, перемикай усі 12 відведень, ставлю на паузу й клікай по будь-якому зубцю для анатомічної підказки.
+Живий, керований ЕКГ-монітор — а не просто банк статичних кейсів. ЕКГ-симулятор малює криву процедурно, у реальному часі: змінюй ЧСС повзунком, перемикай усі 12 відведень, став на паузу й клікай по будь-якому зубцю для анатомічної підказки.
 
 **Що всередині:**
-✓ 33 стани і ритми — від норми до STEMI та постінфарктних Q-хвильових змін за локалізаціями, фібриляції й тріпотіння передсердь, повної та I ступеня АВ-блокади, блокад ніжок пучка Гіса, WPW, гіпер-/гіпокаліємії, кальцинозу клапанів (псевдо-ішемія, AS-ACS парадокс), кардіостимуляції
+✓ 33 стани і ритми — від норми до STEMI та постінфарктних Q-хвильових змін за локалізаціями, фібриляції й тріпотіння передсердь, повної та I ступеня АВ-блокади, блокад ніжок пучка Гіса, WPW, гіпер-/гіпокаліємії, псевдоішемії при кальцинозі клапанів, кардіостимуляції
 ✓ Живий монітор із керуванням ЧСС і вибором відведення
 ✓ Циркуль для вимірювання інтервалів — як у реальній клінічній практиці
 ✓ Стрічка 12 відведень з експортом у PNG
@@ -47,7 +47,7 @@ Live ECG monitor: 33 states, arrhythmias, STEMI, exam mode. Free to start.
 A live, interactive ECG monitor — not just another bank of static cases. ECG Simulator draws the waveform procedurally, in real time: adjust heart rate with a slider, switch between all 12 leads, pause and click any wave for an anatomy hint.
 
 **What's inside:**
-✓ 33 rhythms and conditions — from normal sinus rhythm to STEMI and post-infarction Q-wave changes by location, atrial fibrillation, atrial flutter, complete and 1st-degree AV block, bundle branch blocks, WPW, hyper/hypokalemia, valve calcinosis pseudo-ischemia (the AS-ACS paradox), and pacemaker rhythms
+✓ 33 rhythms and conditions — from normal sinus rhythm to STEMI and post-infarction Q-wave changes by location, atrial fibrillation, atrial flutter, complete and 1st-degree AV block, bundle branch blocks, WPW, hyper/hypokalemia, pseudo-ischemia in valve calcinosis, and pacemaker rhythms
 ✓ Live monitor with HR control and lead selection
 ✓ Calipers for interval measurement — just like real clinical practice
 ✓ 12-lead strip with PNG export

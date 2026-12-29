@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ecg-simulator-v2';
+const CACHE_NAME = 'ecg-simulator-v3';
 const ASSETS = [
   '/',
   '/index.html',

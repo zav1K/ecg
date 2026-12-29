@@ -11,11 +11,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # InfinityFree's free-tier FTP intermittently returns a spurious
-      # "553 Permission denied" on a random file mid-transfer (not the same
-      # file each time), which aborts the whole action - so we retry the
-      # same step a couple of times. It re-diffs against the live server
-      # state on every run, so a retry only re-attempts what didn't land.
+      # Криві мають відповідати опублікованим ЕКГ-критеріям - інакше на сайт не викладаємо
+      - name: Check ECG criteria
+        run: node --test tests/ecg-criteria.test.js
+
+      # Якщо FTP відповідає "553 Permission denied" щоразу на тому самому файлі, повтори не
+      # допоможуть: видаліть цей файл у файловому менеджері хостингу і перезапустіть деплой.
       - name: Deploy over FTP (attempt 1)
         id: deploy1
         continue-on-error: true
@@ -31,6 +32,7 @@ jobs:
             **/.github/**
             **/*.md
             feature-graphic.png
+            tests/**
 
       - name: Wait before retry
         if: steps.deploy1.outcome == 'failure'
@@ -52,6 +54,7 @@ jobs:
             **/.github/**
             **/*.md
             feature-graphic.png
+            tests/**
 
       - name: Wait before retry
         if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
@@ -72,3 +75,4 @@ jobs:
             **/.github/**
             **/*.md
             feature-graphic.png
+            tests/**

@@ -10,7 +10,7 @@
  <meta name="apple-mobile-web-app-title" content="ЕКГ">
  <link rel="manifest" href="/manifest.json">
  <link rel="apple-touch-icon" href="/icon-192.png">
- <title>ЕКГ-симулятор 0.9.3</title>
+ <title>ЕКГ-симулятор 0.9.4</title>
  <style>
  :root {
  --bg-color: #2b3035;
@@ -88,12 +88,6 @@
  /* Сам ЕКГ-бланк */
  #stripPaper {
  background: #fffafb;
- background-image:
- linear-gradient(rgba(220,53,69,0.4) 1px, transparent 1px),
- linear-gradient(90deg, rgba(220,53,69,0.4) 1px, transparent 1px),
- linear-gradient(rgba(220,53,69,0.14) 1px, transparent 1px),
- linear-gradient(90deg, rgba(220,53,69,0.14) 1px, transparent 1px);
- background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
  border: 1px solid #dc3545; border-radius: 4px;
  overflow: hidden; position: relative;
  }
@@ -101,7 +95,7 @@
  display: grid; grid-template-columns: 1fr 1fr 1fr;
  }
  .strip-cell {
- position: relative; height: 90px; overflow: hidden;
+ position: relative; height: 96px; overflow: hidden;
  border-right: 0.5px solid rgba(220,53,69,0.25);
  border-bottom: 0.5px solid rgba(220,53,69,0.25);
  }
@@ -113,7 +107,7 @@
  border-radius: 2px; z-index: 2; pointer-events: none;
  }
  .strip-rhythm-row {
- position: relative; height: 90px; overflow: hidden;
+ position: relative; height: 96px; overflow: hidden;
  border-top: 0.5px solid rgba(220,53,69,0.35);
  }
  .strip-rhythm-label {
@@ -128,8 +122,8 @@
  }
  @media (max-width: 600px) {
  .strip-modal-content { padding: 8px; }
- .strip-cell { height: 65px; }
- .strip-rhythm-row { height: 65px; }
+ .strip-cell { height: 78px; }
+ .strip-rhythm-row { height: 78px; }
  .strip-top-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
  .strip-meta { text-align: left; }
  .strip-lead-grid { grid-template-columns: 1fr 1fr; }
@@ -142,7 +136,7 @@
  .controls-grid {
  display: grid;
  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
- gap: 15px; margin-bottom: 15px;
+ gap: 15px; margin-bottom: 15px; align-items: start;
  }
  .control-group {
  background: #212529; padding: 12px;
@@ -158,6 +152,8 @@
  border-bottom: 2px solid var(--accent);
  }
  .control-group-title:hover { background: #3d4349; }
+ .control-group:not([open]) { padding-bottom: 0; gap: 0; }
+ .control-group:not([open]) .control-group-title { margin-bottom: 0; border-bottom: none; border-radius: 6px; }
  .control-group-title::-webkit-details-marker { display: none; }
  .control-group-title::before {
  content: '▸'; display: inline-block; color: var(--accent);
@@ -411,7 +407,8 @@
  .container { padding: 10px; }
  .header-panel { flex-direction: column; text-align: center; }
  .canvas-wrapper { height: 200px; }
- .controls-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+ .controls-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+ .control-group-title { font-size: 11px; letter-spacing: 0.3px; }
  .tool-buttons { width: 100%; flex-wrap: wrap; justify-content: center; }
  .action-btn { flex: 1 1 45%; text-align: center; font-size: 12px; padding: 7px 6px; }
  .lead-btn { padding: 4px 7px; font-size: 11px; }
@@ -432,11 +429,15 @@
 
 <div id="patchNotesModal" class="modal-overlay">
     <div class="modal-content">
-        <div class="modal-header">Оновлення 0.9.3</div>
+        <div class="modal-header">Оновлення 0.9.4</div>
         <div class="modal-body">
-            <p>Що нового у версії 0.9.3:</p>
-            <ul>
-                <li><b>Новий преміум-стан:</b> кальциноз клапанів - ЕКГ-псевдоішемія (AS-ACS парадокс). Реальна клінічна пастка: важкий аортальний стеноз (± кальциноз мітрального кільця) може давати ЕКГ-картину й тропонін, що імітують гострий коронарний синдром без справжньої ішемії. Тепер 29 станів.</li>
+            <p>Що нового у версії 0.9.4:</p>
+            <ul id="patchList">
+                <li><b>Виправлено криві:</b> усі п’ять STEMI, перикардит, постінфарктні зміни, ГЛШ, БЛНПГ, БПНПГ, ТЕЛА, WPW, АВ-блокада I, шлуночкова тахікардія та кардіостимулятори. У частині відведень зубці або ST були спрямовані не туди. Якщо ви вчили ці стани у попередніх версіях - перегляньте їх ще раз.</li>
+                <li><b>Звірено з джерелами:</b> кожен стан перевірено за опублікованими критеріями у 12 відведеннях, а відведення від кінцівок тепер узгоджені між собою.</li>
+                <li><b>Стрічка 12 відведень:</b> справжній масштаб, R-R відповідає ЧСС, видно екстрасистоли, випадіння QRS та нерегулярність при ФП.</li>
+                <li><b>Іспит:</b> стрічка більше не підказує відповідь, а після помилки показано розбір обох станів.</li>
+                <li><b>Циркуль і підказки:</b> циркуль показує мс, ЧСС і норми замість хибного «подовж.»; підписи зубців відповідають кривій у кожному відведенні.</li>
             </ul>
             <button class="modal-close-btn" onclick="closeModal()">Зрозуміло, почати роботу</button>
         </div>
@@ -453,7 +454,7 @@
                 <li>5 рідкісних локалізацій STEMI/старого ІМ (задня, ПШ, бічна)</li>
                 <li>Усі 4 режими кардіостимуляції</li>
                 <li>АВ-блокада II ст. Мобітц II</li>
-                <li>Повний банк питань іспиту (25+ станів)</li>
+                <li>Повний банк питань іспиту (33 стани)</li>
                 <li>Стрічка 12 відведень (PNG)</li>
             </ul>
             <div class="premium-price" id="premiumPrice">$2.99 <span id="premiumPriceNote">одноразово, назавжди</span></div>
@@ -470,7 +471,7 @@
  <div class="strip-top-bar">
  <div>
  <h2 id="stripModalTitle"> Стрічка 12 відведень</h2>
- <div style="font-size:11px;color:#888;margin-top:2px;">25 мм/с · 10 мм/мВ</div>
+ <div id="stripScale" style="font-size:11px;color:#888;margin-top:2px;">25 мм/с · 10 мм/мВ</div>
  </div>
  <div class="strip-meta" id="stripMeta"></div>
  <div class="strip-btn-row">
@@ -486,13 +487,13 @@
  </div>
  <div class="strip-footer-bar">
  <span id="stripFooterLeft">ЕКГ-симулятор</span>
- <span>Версія 0.9.3 · 2026</span>
+ <span>Версія 0.9.4 · 2026</span>
  </div>
  </div>
 </div>
 
 <div class="container">
- <h1>ЕКГ-симулятор 0.9.3</h1>
+ <h1>ЕКГ-симулятор 0.9.4</h1>
 
  <div class="header-panel">
  <div class="subtitle" id="leadSubtitle">Відведення II | 25 мм/с · 10 мм/мВ</div>
@@ -617,7 +618,7 @@
  </div>
 
  <div class="department-footer">
- <span id="footerVersion">Версія 0.9.3 · 2026</span><br>
+ <span id="footerVersion">Версія 0.9.4 · 2026</span><br>
  <span id="disclaimerText" style="opacity:0.75;">Навчальний інструмент. Не призначений для клінічної діагностики чи прийняття медичних рішень.</span>
  </div>
 </div>
@@ -633,7 +634,7 @@ const uiCtx = uiCanvas.getContext('2d');
 const container = document.getElementById('canvasContainer');
 const transitionOverlay = document.getElementById('transitionOverlay');
 
-const APP_VERSION = '0.9.3';
+const APP_VERSION = '0.9.4';
 function closeModal() {
  document.getElementById('patchNotesModal').classList.add('hidden');
  try { localStorage.setItem('ecgSimSeenVersion', APP_VERSION); } catch(e) {}
@@ -675,7 +676,7 @@ window.addEventListener('resize', () => {
  tmp.width = oldW; tmp.height = oldH;
  tmp.getContext('2d').putImageData(snapshot, 0, 0);
  ctx.drawImage(tmp, 0, 0, oldW, oldH, 0, 0, canvas.width, canvas.height);
- baselineY = canvas.height / 2 + 10;
+ resizedWhilePaused = true;
  // Ремапимо hitMap під новий масштаб (а не занулюємо) - інакше клік по ЕКГ
  // після ресайзу під час паузи ніколи не знаходив би підказку
  const scaleX = oldW / canvas.width, scaleY = canvas.height / oldH;
@@ -698,7 +699,7 @@ let currentLang = 'ua';
 
 const i18n = {
  ua: {
-  appTitle: 'ЕКГ-симулятор 0.9.3',
+  appTitle: 'ЕКГ-симулятор 0.9.4',
   langBtn: 'EN',
   examBtn: 'Режим іспиту',
   stripBtn: 'Стрічка 12 відв.',
@@ -706,7 +707,8 @@ const i18n = {
   caliperOff: 'Циркуль: ВИМК',
   pauseBtn: 'Пауза',
   resumeBtn: 'Продовжити',
-  leadSubtitle: l => `Відведення ${l} | 25 мм/с · 10 мм/мВ`,
+  scale: g => `25 мм/с · ${g} мм/мВ`,
+  leadSubtitle: (l,g) => `Відведення ${l} | 25 мм/с · ${g} мм/мВ`,
   canvasLead: l => `Відведення ${l}`,
   hrLabel: 'ЧСС:',
   hrUnit: 'уд/хв',
@@ -754,39 +756,44 @@ const i18n = {
   quizTitle: 'Режим іспиту',
   quizScore: (c,t) => `Рахунок: ${c}/${t} правильно`,
   quizInstruct: '<b>Визначте ритм.</b> Використовуйте паузу та циркуль для аналізу.',
-  quizFreeNote: '🔒 Питання лише по безкоштовних станах. Розблокуй повний банк (25+ станів).',
+  quizFreeNote: '🔒 Питання лише по безкоштовних станах. Розблокуй повний банк (33 стани).',
   quizNext: 'Наступне питання',
   quizExit: '× Вийти з іспиту',
-  quizCorrect: (title,text) => `<b>Правильно!</b> ${title} - ${text}.`,
-  quizWrong: (title,text) => `<b>Неправильно.</b> Правильна відповідь: <b>${title}</b>. ${text}.`,
+  quizCorrect: (title,text) => `<b>Правильно!</b> ${title}. ${text}`,
+  quizWrong: (title,text) => `<b>Неправильно.</b> Правильна відповідь: <b>${title}</b>. ${text}`,
+  quizChosen: (title,text) => `<br><br>Ви обрали: <b>${title}</b>. ${text}`,
   stripTitle: ' Стрічка 12 відведень',
-  stripScale: '25 мм/с · 10 мм/мВ',
   stripSave: 'Зберегти PNG',
   stripClose: 'Закрити',
   stripRhythm: 'II - ритмова смуга',
   stripFooter: 'ЕКГ-симулятор',
-  patchTitle: 'Оновлення 0.9.3',
-  patchNew: 'Що нового у версії 0.9.3:',
+  patchTitle: 'Оновлення 0.9.4',
+  patchNew: 'Що нового у версії 0.9.4:',
   patchItems: [
-   '<b>Новий преміум-стан:</b> кальциноз клапанів - ЕКГ-псевдоішемія (AS-ACS парадокс). Реальна клінічна пастка: важкий аортальний стеноз (± кальциноз мітрального кільця) може давати ЕКГ-картину й тропонін, що імітують гострий коронарний синдром без справжньої ішемії. Тепер 29 станів.',
+   "<b>Виправлено криві:</b> усі п’ять STEMI, перикардит, постінфарктні зміни, ГЛШ, БЛНПГ, БПНПГ, ТЕЛА, WPW, АВ-блокада I, шлуночкова тахікардія та кардіостимулятори. У частині відведень зубці або ST були спрямовані не туди. Якщо ви вчили ці стани у попередніх версіях - перегляньте їх ще раз.",
+   "<b>Звірено з джерелами:</b> кожен стан перевірено за опублікованими критеріями у 12 відведеннях, а відведення від кінцівок тепер узгоджені між собою.",
+   "<b>Стрічка 12 відведень:</b> справжній масштаб, R-R відповідає ЧСС, видно екстрасистоли, випадіння QRS та нерегулярність при ФП.",
+   "<b>Іспит:</b> стрічка більше не підказує відповідь, а після помилки показано розбір обох станів.",
+   "<b>Циркуль і підказки:</b> циркуль показує мс, ЧСС і норми замість хибного «подовж.»; підписи зубців відповідають кривій у кожному відведенні.",
   ],
   patchClose: 'Зрозуміло, почати роботу',
   caliperMs: (ms,comment) => `↔ ${ms} мс${comment}`,
   caliperMv: mv => `↕ Ампл: ${mv} мВ`,
-  caliperNorm: ' норма', caliperBorder: ' межа', caliperProlonged: ' подовж.',
+  caliperRate: bpm => ` = ${bpm}/хв`,
+  caliperRef: 'норма: PQ 120–200, QRS <100',
   instruction: '<b>Підказка:</b> Під час паузи клікніть на будь-який елемент ЕКГ для анатомічної довідки.',
-  footerVersion: 'Версія 0.9.3 · 2026',
+  footerVersion: 'Версія 0.9.4 · 2026',
   disclaimer: 'Навчальний інструмент. Не призначений для клінічної діагностики чи прийняття медичних рішень.',
   premiumTitle: 'Повний доступ',
   premiumIntro: 'Цей стан і ще кілька функцій входять до спеціалізованого преміум-паку.',
-  premiumFeatures: ['5 рідкісних локалізацій STEMI/старого ІМ (задня, ПШ, бічна)', 'Кальциноз клапанів - ЕКГ-псевдоішемія (AS-ACS парадокс)', 'Усі 4 режими кардіостимуляції', 'АВ-блокада II ст. Мобітц II', 'Повний банк питань іспиту (25+ станів)', 'Стрічка 12 відведень (PNG)'],
+  premiumFeatures: ['5 рідкісних локалізацій STEMI/старого ІМ (задня, ПШ, бічна)', 'Кальциноз клапанів (аортальний стеноз) - псевдоішемія', 'Усі 4 режими кардіостимуляції', 'АВ-блокада II ст. Мобітц II', 'Повний банк питань іспиту (33 стани)', 'Стрічка 12 відведень (PNG)'],
   premiumPriceNote: 'одноразово, назавжди',
   premiumUnlockBtn: 'Розблокувати',
   premiumLaterBtn: 'Може пізніше',
   premiumWebNotice: 'Покупка доступна в мобільному застосунку в Google Play. Веб-версія поки лише для перегляду.',
  },
  en: {
-  appTitle: 'ECG Simulator 0.9.3',
+  appTitle: 'ECG Simulator 0.9.4',
   langBtn: 'UA',
   examBtn: 'Exam Mode',
   stripBtn: '12-Lead Strip',
@@ -794,7 +801,8 @@ const i18n = {
   caliperOff: 'Calipers: OFF',
   pauseBtn: 'Pause',
   resumeBtn: 'Resume',
-  leadSubtitle: l => `Lead ${l} | 25 mm/s · 10 mm/mV`,
+  scale: g => `25 mm/s · ${g} mm/mV`,
+  leadSubtitle: (l,g) => `Lead ${l} | 25 mm/s · ${g} mm/mV`,
   canvasLead: l => `Lead ${l}`,
   hrLabel: 'HR:',
   hrUnit: 'bpm',
@@ -842,32 +850,37 @@ const i18n = {
   quizTitle: 'Exam Mode',
   quizScore: (c,t) => `Score: ${c}/${t} correct`,
   quizInstruct: '<b>Identify the rhythm.</b> Use pause and calipers to analyze.',
-  quizFreeNote: '🔒 Questions cover free states only. Unlock the full question bank (25+ states).',
+  quizFreeNote: '🔒 Questions cover free states only. Unlock the full question bank (33 states).',
   quizNext: 'Next question',
   quizExit: '× Exit exam',
-  quizCorrect: (title,text) => `<b>Correct!</b> ${title} - ${text}.`,
-  quizWrong: (title,text) => `<b>Incorrect.</b> Correct answer: <b>${title}</b>. ${text}.`,
+  quizCorrect: (title,text) => `<b>Correct!</b> ${title}. ${text}`,
+  quizWrong: (title,text) => `<b>Incorrect.</b> Correct answer: <b>${title}</b>. ${text}`,
+  quizChosen: (title,text) => `<br><br>You chose: <b>${title}</b>. ${text}`,
   stripTitle: ' 12-Lead ECG Strip',
-  stripScale: '25 mm/s · 10 mm/mV',
   stripSave: 'Save PNG',
   stripClose: 'Close',
   stripRhythm: 'II - rhythm strip',
   stripFooter: 'ECG Simulator',
-  patchTitle: 'Update 0.9.3',
-  patchNew: "What's new in 0.9.3:",
+  patchTitle: 'Update 0.9.4',
+  patchNew: "What's new in 0.9.4:",
   patchItems: [
-   '<b>New premium state:</b> valve calcinosis - ECG pseudo-ischemia (AS-ACS paradox). A real clinical pitfall: severe aortic stenosis (± mitral annular calcification) can produce an ECG pattern and troponin rise that mimic acute coronary syndrome without true ischemia. Now 29 states in total.',
+   "<b>Corrected waveforms:</b> all five STEMIs, pericarditis, old MI, LVH, LBBB, RBBB, PE, WPW, 1st-degree AV block, ventricular tachycardia and pacemakers. In some leads the waves or ST pointed the wrong way. If you studied these states in earlier versions, please review them again.",
+   "<b>Checked against sources:</b> every state was verified against published criteria in all 12 leads, and the limb leads are now consistent with each other.",
+   "<b>12-lead strip:</b> true scale, R-R matches the heart rate, PVCs, dropped beats and AF irregularity are visible.",
+   "<b>Exam:</b> the strip no longer reveals the answer, and a wrong answer now explains both states.",
+   "<b>Calipers and hints:</b> calipers show ms, rate and normal ranges instead of a misleading \"prolonged\"; wave labels match the trace in every lead.",
   ],
   patchClose: 'Got it, start',
   caliperMs: (ms,comment) => `↔ ${ms} ms${comment}`,
   caliperMv: mv => `↕ Ampl: ${mv} mV`,
-  caliperNorm: ' normal', caliperBorder: ' borderline', caliperProlonged: ' prolonged',
+  caliperRate: bpm => ` = ${bpm}/min`,
+  caliperRef: 'normal: PR 120–200, QRS <100',
   instruction: '<b>Tip:</b> While paused, click any ECG element for an anatomy reference.',
-  footerVersion: 'Version 0.9.3 · 2026',
+  footerVersion: 'Version 0.9.4 · 2026',
   disclaimer: 'Educational tool only. Not intended for clinical diagnosis or medical decision-making.',
   premiumTitle: 'Full Access',
   premiumIntro: 'This state and a few other features are part of the specialist premium pack.',
-  premiumFeatures: ['5 rare STEMI/old-MI locations (posterior, RV, lateral)', 'Valve calcinosis - ECG pseudo-ischemia (AS-ACS paradox)', 'All 4 pacemaker modes', '2nd-degree AV block, Mobitz II', 'Full exam question bank (25+ states)', '12-lead strip (PNG export)'],
+  premiumFeatures: ['5 rare STEMI/old-MI locations (posterior, RV, lateral)', 'Valve calcinosis (aortic stenosis) - pseudo-ischemia', 'All 4 pacemaker modes', '2nd-degree AV block, Mobitz II', 'Full exam question bank (33 states)', '12-lead strip (PNG export)'],
   premiumPriceNote: 'one-time, forever',
   premiumUnlockBtn: 'Unlock',
   premiumLaterBtn: 'Maybe later',
@@ -888,7 +901,7 @@ function applyLang() {
  cb.innerHTML = isCaliperActive ? L.caliperOn : L.caliperOff;
  const pb = document.getElementById('pauseBtn');
  if (pb) pb.innerHTML = isPaused ? L.resumeBtn : L.pauseBtn;
- document.getElementById('leadSubtitle').textContent = L.leadSubtitle(currentLead);
+ updateScaleLabels();
  document.getElementById('canvasLeadName').textContent = L.canvasLead(currentLead);
  document.getElementById('hrDisplay').textContent = currentHR + ' ' + L.hrUnit;
  // Кнопки
@@ -933,9 +946,6 @@ function applyLang() {
  const pub = document.getElementById('premiumUnlockBtn'); if (pub) pub.textContent = L.premiumUnlockBtn;
  const plb = document.getElementById('premiumLaterBtn'); if (plb) plb.textContent = L.premiumLaterBtn;
  const pwn = document.getElementById('premiumWebNotice'); if (pwn) pwn.textContent = L.premiumWebNotice;
- // Canvas scale (static but translate)
- const csi = document.querySelector('.canvas-scale-info');
- if (csi) csi.textContent = currentLang==='ua' ? '25 мм/с · 10 мм/мВ' : '25 mm/s · 10 mm/mV';
  // Strip rhythm label
  const srl = document.querySelector('.strip-rhythm-label');
  if (srl) srl.textContent = L.stripRhythm;
@@ -944,15 +954,12 @@ function applyLang() {
  if (ssb) ssb.textContent = L.stripSave;
  const scb = document.querySelector('.strip-close-btn');
  if (scb) scb.textContent = L.stripClose;
- const sscale = document.querySelector('#stripModal .strip-top-bar div div:nth-child(2)');
- if (sscale) sscale.textContent = L.stripScale;
  // Patch modal
  document.querySelector('.modal-header').textContent = L.patchTitle;
  const mb = document.querySelector('.modal-body');
  if (mb) {
   mb.querySelector('p').textContent = L.patchNew;
-  const lis = mb.querySelectorAll('li');
-  L.patchItems.forEach((txt,i)=>{ if(lis[i]) lis[i].innerHTML=txt; });
+  document.getElementById('patchList').innerHTML = L.patchItems.map(x=>`<li>${x}</li>`).join('');
   mb.querySelector('.modal-close-btn').textContent = L.patchClose;
  }
  // оновити infoBox якщо не в іспиті
@@ -970,72 +977,72 @@ const ecgData = {
  ua: {
   normal : { hr:75, badge:'Базовий ритм', badgeClass:'', title:'Правильний синусовий ритм', text:'Фізіологічна норма. Реєструється правильний синусовий ритм. Використовуйте повзунок ЧСС для імітації синусової тахікардії або брадикардії.' },
   lvh : { hr:65, badge:'Гіпертрофія', badgeClass:'warning', title:'Гіпертрофія міокарда лівого шлуночка', text:'Збільшення амплітуди QRS (високий R у V5–V6), косонизхідна депресія ST та асиметрична інверсія T у лівих відведеннях. Глибокий S у V1–V2.' },
-  pe : { hr:115, badge:'Невідкладний стан', badgeClass:'danger', title:'Гостре легеневе серце (ТЕЛА)', text:'Синусова тахікардія, P-pulmonale. Класичний S1Q3T3: зубець S у I, патологічний Q та інверсія T у III/aVF. Неповна блокада правої ніжки (rsRʼ у V1).' },
-  stemi_inf: { hr:85, badge:'STEMI · Нижній', badgeClass:'danger', title:'STEMI - Нижній (інферіорний) ІМ', text:'Оклюзія ПКА або ОВ (домінантна). Пряма елевація ST у II, III, aVF з максимумом у III. Реципрокна депресія ST у I та aVL - ключова ознака нижнього ІМ. Важливо: завжди перевіряйте V3R/V4R для виключення ІМ правого шлуночка.' },
-  stemi_ant: { hr:88, badge:'STEMI · Передній', badgeClass:'danger', title:'STEMI - Передній (антеріорний) ІМ', text:'Оклюзія ПМША (ПНА). Елевація ST та формування QS-комплексів у V1–V4. Реципрокна депресія ST у II, III, aVF. Передній ІМ - найбільша зона ураження, висока летальність через дисфункцію ЛШ.' },
-  stemi_lat: { hr:85, badge:'STEMI · Бічний', badgeClass:'danger', title:'STEMI - Бічний (латеральний) ІМ', text:'Оклюзія ОВ або діагональної гілки ПМША. Елевація ST у I, aVL, V5–V6. Реципрокна депресія ST у II, III, aVF та V1. Ізольований бічний ІМ рідкісний - частіше поєднується з переднім.' },
-  stemi_post: { hr:82, badge:'STEMI · Задній ', badgeClass:'danger', title:'STEMI - Задній (постеріорний) ІМ', text:' Найчастіше пропускають! Немає прямої елевації ST у стандартних відведеннях. Шукайте дзеркальну картину у V1-V3: горизонтальна депресія ST + домінантний R (>S) + позитивний T - це «відзеркалена» елевація задньої стінки. Часто супроводжує нижній ІМ. Для підтвердження - відведення V7-V9.' },
-  stemi_rv:   { hr:80, badge:'STEMI · Правий шлуночок ', badgeClass:'danger', title:'STEMI - Інфаркт правого шлуночка', text:'Оклюзія проксимального відділу ПКА. Картина нижнього ІМ (елевація II, III, aVF) + елевація ST у V1 замість реципрокної депресії. Ознаки: ST III > ST II; елевація V1 >= елевації II. Підтвердження - V4R (елевація >1 мм).' },
-  nstemi : { hr:80, badge:'Невідкладний стан', badgeClass:'danger', title:'Гострий коронарний синдром (NSTEMI)', text:'Горизонтальна або косонизхідна депресія ST та глибокий негативний симетричний T - переважно у V4–V6, I, aVL. Без патологічного Q.' },
-  valve_calc : { hr:78, badge:'Диф. діагноз', badgeClass:'warning', title:'Кальциноз клапанів - ЕКГ-псевдоішемія (AS-ACS парадокс)', text:'Виражений кальциноз клапанів (найчастіше критичний аортальний стеноз ± кальциноз мітрального кільця) дає ЕКГ-картину, що імітує ішемію: ознаки ГЛШ (високий R у I, aVL, V5–V6, глибокий S у V1–V2) разом із дифузною депресією ST та інверсією T, що не вкладається в одну судинну територію. Тропонін нерідко помірно підвищений (тип 2 - невідповідність попиту/доставки кисню через ГЛШ) навіть без симптомів і без ІХС. Ключове - відсутність динаміки на серійних ЕКГ і нормальні коронарні артерії/кальциноз на ЕхоКГ.' },
-  infarct: { hr:70, badge:'Рубцеві зміни · Нижній', badgeClass:'warning', title:'Постінфарктний кардіосклероз - Нижній', text:'Патологічний Q (ширина >0.03 с, амплітуда >1/4 R). Виражений у нижніх відведеннях (II, III, aVF). Інверсія T в тих же зонах.' },
+  pe : { hr:115, badge:'Невідкладний стан', badgeClass:'danger', title:'Гостре легеневе серце (ТЕЛА)', text:'Синусова тахікардія, P-pulmonale (P > 2.5 мм у II). S1Q3T3: глибокий S у I, Q та інверсія T у III - класична, але неспецифічна ознака, трапляється приблизно у 20% випадків. Перевантаження ПШ: інверсія T у V1–V4 та III/aVF. Неповна блокада правої ніжки (rsR′ у V1).' },
+  stemi_inf: { hr:85, badge:'STEMI · Нижній', badgeClass:'danger', title:'STEMI - Нижній (інферіорний) ІМ', text:'Оклюзія ПКА (частіше) або ОВ. Елевація ST у II, III, aVF. Реципрокна депресія ST та інверсія T в aVL. На користь ПКА: елевація III > II і депресія ST у I. Важливо: завжди знімайте V4R, щоб виключити ІМ правого шлуночка.' },
+  stemi_ant: { hr:88, badge:'STEMI · Передній', badgeClass:'danger', title:'STEMI - Передній (антеріорний) ІМ', text:'Оклюзія ПМША (ПНА). Елевація ST у V1–V6 ± I, aVL (тут максимум у V2–V4). QS у V1–V2, втрата висоти R у V3–V4. Реципрокна депресія ST у III та aVF. Передній ІМ - найбільша зона ураження, висока летальність через дисфункцію ЛШ.' },
+  stemi_lat: { hr:85, badge:'STEMI · Бічний', badgeClass:'danger', title:'STEMI - Бічний (латеральний) ІМ', text:'Оклюзія ОВ або діагональної гілки ПМША. Елевація ST у I, aVL, V5–V6. Реципрокна депресія ST у III та aVF. Ізольований бічний ІМ рідкісний - частіше поєднується з переднім або нижнім.' },
+  stemi_post: { hr:82, badge:'STEMI · Задній ', badgeClass:'danger', title:'STEMI - Задній (постеріорний) ІМ', text:'Легко пропустити: у стандартних відведеннях немає прямої елевації ST. Шукайте дзеркальну картину у V1–V3: горизонтальна депресія ST + високий широкий R (R/S > 1 у V2) + позитивний T. Часто супроводжує нижній або бічний ІМ. Підтвердження - V7–V9 (достатньо елевації 0.5 мм).' },
+  stemi_rv:   { hr:80, badge:'STEMI · Правий шлуночок ', badgeClass:'danger', title:'STEMI - Інфаркт правого шлуночка', text:'Оклюзія проксимального відділу ПКА, ускладнює нижній ІМ. Елевація ST у II, III, aVF (III > II) + елевація ST у V1. Поєднання елевації у V1 з депресією у V2 високоспецифічне. Підтвердження - V4R (елевація >0.5 мм).' },
+  nstemi : { hr:80, badge:'Невідкладний стан', badgeClass:'danger', title:'Гострий коронарний синдром (NSTEMI)', text:'Горизонтальна або косонизхідна депресія ST (тут I, II, V4–V6) та негативний симетричний T у V4–V6, I, aVL. В aVR можлива елевація ST. Без патологічного Q. Діагноз потребує серійних ЕКГ і тропоніну.' },
+  valve_calc : { hr:78, badge:'Диф. діагноз', badgeClass:'warning', title:'Кальциноз клапанів (аортальний стеноз) - псевдоішемія', text:'Важкий кальцинований аортальний стеноз перевантажує ЛШ і може імітувати ГКС. Вольтажні ознаки ГЛШ поєднуються зі strain-патерном: депресія ST ≥1 мм та асиметрична інверсія T у I, aVL, V5–V6. Тропонін може бути підвищений і без обструктивної ІХС. За однією ЕКГ відрізнити від NSTEMI не можна: потрібні серійні ЕКГ і тропонін, ЕхоКГ (градієнт і кальциноз клапана), за потреби - коронарографія.' },
+  infarct: { hr:70, badge:'Рубцеві зміни · Нижній', badgeClass:'warning', title:'Постінфарктний кардіосклероз - Нижній', text:'Патологічний Q (≥0.04 с або глибина ≥1/4 R у двох сусідніх відведеннях) у II, III, aVF. Інверсія T в тих же відведеннях. ST на ізолінії.' },
   infarct_ant: { hr:70, badge:'Рубцеві зміни · Передній', badgeClass:'warning', title:'Постінфарктний кардіосклероз - Передній', text:'Патологічний Q (нерідко QS) у V1-V4, іноді з переходом на I, aVL. Ознака перенесеного переднього ІМ. Без гострих змін ST - на відміну від STEMI, тут ST на ізолінії.' },
   infarct_lat: { hr:70, badge:'Рубцеві зміни · Бічний', badgeClass:'warning', title:'Постінфарктний кардіосклероз - Бічний', text:'Патологічний Q у I, aVL, V5-V6. Ознака перенесеного бічного ІМ, часто поєднується з переднім. Морфологія стабільна, без динаміки ST.' },
-  infarct_post: { hr:70, badge:'Рубцеві зміни · Задній', badgeClass:'warning', title:'Постінфарктний кардіосклероз - Задній', text:'Дзеркальна картина у V1-V3: домінантний R (>S) та високий позитивний T замість патологічного Q - задню стінку не видно напряму в 12 стандартних відведеннях. Без депресії ST, на відміну від гострого заднього STEMI.' },
+  infarct_post: { hr:70, badge:'Рубцеві зміни · Задній', badgeClass:'warning', title:'Постінфарктний кардіосклероз - Задній', text:'Дзеркальна картина у V1–V2 (V3): широкий R ≥0.04 с, R > S, позитивний T. Задню стінку не видно напряму у 12 стандартних відведеннях, тому Q шукають у V7–V9. Без депресії ST, на відміну від гострого заднього ІМ. Високий R у V1 буває також при БПНПГ, гіпертрофії ПШ і WPW типу A.' },
   afib : { hr:110, badge:'Порушення ритму', badgeClass:'warning', title:'Фібриляція передсердь', text:'Відсутність зубців P, хвилі фібриляції (f), абсолютно неправильний ритм шлуночків. Повзунком можна змінювати середню частоту відповіді шлуночків.' },
-  aflutter : { hr:150, badge:'Порушення ритму', badgeClass:'warning', title:'Тріпотіння передсердь', text:'Неперервні пилкоподібні F-хвилі (~300/хв), найкраще видно у II, III, aVF. Класичне АВ-проведення 2:1 дає правильний ритм шлуночків ~150/хв. QRS зазвичай вузький.' },
-  pvc : { hr:75, badge:'Порушення ритму', badgeClass:'warning', title:'Шлуночкова екстрасистолія', text:'Передчасний широкий деформований QRS з повною компенсаторною паузою. Морфологія екстрасистоли змінюється залежно від відведення.' },
-  vt : { hr:155, badge:'Невідкладний стан', badgeClass:'danger', title:'Шлуночкова тахікардія (VT)', text:'Послідовність широких деформованих шлуночкових комплексів. P не диференціюються. Напрямок комплексів протилежний у грудних і кінцівкових відведеннях.' },
+  aflutter : { hr:150, badge:'Порушення ритму', badgeClass:'warning', title:'Тріпотіння передсердь', text:'Регулярні F-хвилі ~300/хв: негативна "пилка" у II, III, aVF і позитивні хвилі у V1. АВ-проведення 2:1 дає правильний ритм шлуночків ~150/хв. QRS зазвичай вузький.' },
+  pvc : { hr:75, badge:'Порушення ритму', badgeClass:'warning', title:'Шлуночкова екстрасистолія', text:'Передчасний широкий (≥0.12 с) деформований QRS без попереднього P, з дискордантними ST і T. Далі - повна компенсаторна пауза: наступний нормальний комплекс іде через два R-R. Тут екстрасистола після кожного нормального удару (бігемінія), морфологія типу БЛНПГ - джерело у правому шлуночку.' },
+  vt : { hr:155, badge:'Невідкладний стан', badgeClass:'danger', title:'Шлуночкова тахікардія (VT)', text:'Правильна тахікардія з дуже широкими QRS (часто >0.16 с). На користь ШТ: північно-західна вісь (I та aVF негативні, aVR позитивний), монофазний R у V1 з rS у V6, АВ-дисоціація, комплекси захоплення та злиття.' },
   avblock1: { hr:75, badge:'АВ-блокада I', badgeClass:'purple', title:'АВ-блокада I ступеня', text:'Подовжений інтервал PQ (>0.20 с), постійний від циклу до циклу. Кожен P проводиться на шлуночки - випадання QRS немає. Морфологія QRS-T нормальна. Зазвичай доброякісна, рівень блоку - АВ-вузол.' },
-  avblock: { hr:80, badge:'Блокада', badgeClass:'purple', title:'АВ-блокада III ступеня', text:'Повна АВ-дисоціація: P слухаються повзунка ЧСС, QRS б\'ються у фіксовано повільному ідіовентрикулярному ритмі (~35 уд/хв).' },
-  lbbb : { hr:70, badge:'Блокада', badgeClass:'purple', title:'Повна блокада лівої ніжки пучка Гіса', text:'QRS >0.12 с, широкий розщеплений R типу "М" у I, aVL, V5–V6. QS або rS у V1–V3. Дискордантні ST та T.' },
-  rbbb : { hr:70, badge:'Блокада', badgeClass:'purple', title:'Повна блокада правої ніжки пучка Гіса', text:'QRS >0.12 с, rsR\' ("вушка кролика") у V1–V2. Широкий сповільнений термінальний S у I, aVL, V5–V6. Інверсія T у V1–V2 - вторинна, дискордантна зміна.' },
+  avblock: { hr:80, badge:'Блокада', badgeClass:'purple', title:'АВ-блокада III ступеня', text:'Повна АВ-дисоціація: P слухаються повзунка ЧСС, QRS б\'ються у фіксовано повільному шлуночковому замісному ритмі (~35 уд/хв), комплекси широкі (≥0.12 с). PQ щоразу інший.' },
+  lbbb : { hr:70, badge:'Блокада', badgeClass:'purple', title:'Повна блокада лівої ніжки пучка Гіса', text:'QRS ≥0.12 с, широкий розщеплений R типу "М" у I, aVL, V5–V6 без зубця Q. QS або rS у V1–V3. Дискордантні ST та T: у V1–V3 елевація ST (<25% глибини S) і позитивний T, у бічних - депресія ST та інверсія T.' },
+  rbbb : { hr:70, badge:'Блокада', badgeClass:'purple', title:'Повна блокада правої ніжки пучка Гіса', text:'QRS >0.12 с, rsR\' ("вушка кролика") у V1–V2. Широкий сповільнений термінальний S у I, aVL, V5–V6. Інверсія T у V1–V3 - вторинна, дискордантна зміна.' },
   hyperk : { hr:75, badge:'Метаболізм', badgeClass:'purple', title:'Гіперкаліємія', text:'Вузькі симетрично загострені "наметоподібні" T - найбільш характерні у V2–V5. Малий або відсутній P. При тяжкій - розширення QRS.' },
-  hypok : { hr:75, badge:'Метаболізм', badgeClass:'purple', title:'Гіпокаліємія', text:'Сплощений T та виражена U-хвиля (найкраще видно у II, V2–V5) - разом можуть імітувати подовжений QT. Легка депресія ST. У тяжких випадках - ризик аритмій.' },
+  hypok : { hr:75, badge:'Метаболізм', badgeClass:'purple', title:'Гіпокаліємія', text:'Сплощений T та виражена U-хвиля (найкраще видно у V2–V3) - разом можуть імітувати подовжений QT. Легка депресія ST. У тяжких випадках - ризик аритмій.' },
   mobitz1: { hr:75, badge:'АВ-блокада II', badgeClass:'purple', title:'АВ-блокада II ступеня, тип Мобітц I (Венкебах)', text:'Прогресивне подовження інтервалу PQ від комплексу до комплексу, аж поки один зубець P не проведеться на шлуночки (випадання QRS). Після паузи цикл повторюється з найкоротшого PQ. Зазвичай доброякісний перебіг, рівень блоку - АВ-вузол.' },
-  mobitz2: { hr:70, badge:'АВ-блокада II', badgeClass:'danger', title:'АВ-блокада II ступеня, тип Мобітц II', text:'Раптове випадання QRS без попереднього подовження PQ - інтервал PQ постійний (нормальний або дещо збільшений). Часто QRS розширений (блок нижче АВ-вузла, у системі Гіса-Пуркіньє). Небезпечний - високий ризик прогресії у повну АВ-блокаду, показання до кардіостимулятора.' },
-  wpw : { hr:80, badge:'Передзбудження', badgeClass:'warning', title:'Синдром WPW (Вольфа-Паркінсона-Уайта)', text:'Вкорочений інтервал PQ (<0.12 с) та дельта-хвиля - сповільнений, похилий початок QRS через проведення імпульсу додатковим (аномальним) шляхом (пучок Кента) в обхід АВ-вузла. QRS розширений. Може імітувати блокаду ніжки пучка Гіса або навіть інфаркт міокарда. Ризик - пароксизмальна тахікардія, при ФП - загроза фібриляції шлуночків.' },
+  mobitz2: { hr:70, badge:'АВ-блокада II', badgeClass:'danger', title:'АВ-блокада II ступеня, тип Мобітц II', text:'Раптове випадання QRS без попереднього подовження PQ - інтервал PQ постійний (нормальний або дещо збільшений). Часто QRS розширений (блок нижче АВ-вузла, у системі Гіса-Пуркіньє). Небезпечний - високий ризик прогресії у повну АВ-блокаду, показання до кардіостимулятора. Тут проведення 4:3 з широким QRS.' },
+  wpw : { hr:80, badge:'Передзбудження', badgeClass:'warning', title:'Синдром WPW (Вольфа-Паркінсона-Уайта)', text:'Вкорочений інтервал PQ (<0.12 с) та дельта-хвиля - сповільнений, похилий початок QRS через проведення імпульсу додатковим (аномальним) шляхом (пучок Кента) в обхід АВ-вузла. QRS розширений (>0.11 с), вторинні зміни ST-T. Тут тип A: домінантний R у V1 і псевдо-Q в aVL. Може імітувати блокаду ніжки пучка Гіса або навіть інфаркт міокарда. Ризик - пароксизмальна тахікардія, при ФП - загроза фібриляції шлуночків.' },
   sinusarr: { hr:70, badge:'Варіант норми', badgeClass:'', title:'Синусова (дихальна) аритмія', text:'Циклічні коливання частоти серцевих скорочень, пов\'язані з фазами дихання: ЧСС зростає на вдиху та зменшується на видиху. Морфологія P-QRS-T повністю нормальна, змінюється лише інтервал R-R. Фізіологічний варіант, найчастіше у дітей та молодих людей.' },
-  pericarditis: { hr:95, badge:'Запалення', badgeClass:'warning', title:'Гострий перикардит', text:'Дифузна, ввігнута (сідлоподібна) елевація ST практично в усіх відведеннях (без реципрокних змін, на відміну від STEMI) та депресія сегмента PR - найкраще видно у II, V5-V6. У aVR - навпаки, депресія ST та елевація PR. Ключова відмінність від STEMI - відсутність локальності та реципрокності.' },
-  vvi : { hr:70, badge:'Кардіостимулятор', badgeClass:'teal', title:'VVI - Однокамерна шлуночкова стимуляція', text:'Стимулятор збуджує лише шлуночок. Перед кожним QRS - вузький артефакт стимуляції (спайк). QRS широкий (>0.12 с), деформований за типом БЛНПГ, оскільки імпульс виходить з верхівки правого шлуночка. Зубці P відсутні або дисоційовані. Застосування: брадикардія при ФП, АВ-блокада.' },
+  pericarditis: { hr:95, badge:'Запалення', badgeClass:'warning', title:'Гострий перикардит', text:'Дифузна ввігнута елевація ST (зазвичай 0.5–1 мм) та депресія сегмента PQ у більшості відведень: I, II, aVF, V2–V6. В aVR навпаки: депресія ST та елевація PQ. Відношення ST/T у V6 > 0.25. На відміну від STEMI, зміни не відповідають одній артерії, реципрокні - лише в aVR (± V1).' },
+  vvi : { hr:70, badge:'Кардіостимулятор', badgeClass:'teal', title:'VVI - Однокамерна шлуночкова стимуляція', text:'Стимулятор збуджує лише шлуночок. Перед кожним QRS - вузький артефакт стимуляції (спайк). QRS широкий (>0.12 с), деформований за типом БЛНПГ з віссю вгору: негативний у V1 та у II, III, aVF, бо імпульс виходить з верхівки правого шлуночка. Зубці P відсутні або дисоційовані. Застосування: брадикардія при ФП, АВ-блокада.' },
   aai : { hr:75, badge:'Кардіостимулятор', badgeClass:'teal', title:'AAI - Однокамерна передсердна стимуляція', text:'Стимулюється лише передсердя. Спайк передує зубцю P - він може бути дещо зміненої форми. Далі нормальне АВ-проведення → нормальний вузький QRS. Застосування: синдром слабкості синусового вузла за збереженої АВ-провідності.' },
-  ddd : { hr:70, badge:'Кардіостимулятор', badgeClass:'teal', title:'DDD - Двокамерна стимуляція', text:'Стимулятор сенсує та стимулює і передсердя, і шлуночок. Два спайки: перший передує P-хвилі (передсердний), другий - перед QRS (шлуночковий). QRS широкий як при БЛНПГ. Найбільш фізіологічний однокамерних. Застосування: повна АВ-блокада з нормальною функцією синусового вузла.' },
-  crt : { hr:65, badge:'Кардіостимулятор', badgeClass:'teal', title:'CRT - Трикамерна стимуляція (ресинхронізація)', text:'Бівентрикулярна стимуляція: правий та лівий шлуночок збуджуються одночасно, усуваючи міжшлуночкову диссинхронію. QRS стає вужчим, ніж при VVI/DDD. Передсердний спайк + P-хвиля, потім бівентрикулярний спайк + дещо ширший але синхронізований QRS. Застосування: серцева недостатність зі зниженою ФВ та широким QRS (БЛНПГ).' },
+  ddd : { hr:70, badge:'Кардіостимулятор', badgeClass:'teal', title:'DDD - Двокамерна стимуляція', text:'Стимулятор сенсує та стимулює і передсердя, і шлуночок. Два спайки: перший передує P-хвилі (передсердний), другий - перед QRS (шлуночковий). QRS широкий як при БЛНПГ, негативний у II, III, aVF. Зберігає синхронність передсердь і шлуночків. Застосування: повна АВ-блокада з нормальною функцією синусового вузла.' },
+  crt : { hr:65, badge:'Кардіостимулятор', badgeClass:'teal', title:'CRT - Трикамерна стимуляція (ресинхронізація)', text:'Бівентрикулярна стимуляція: правий та лівий шлуночок збуджуються одночасно, усуваючи міжшлуночкову диссинхронію. QRS стає вужчим, ніж при VVI/DDD. Передсердний спайк + P-хвиля, потім бівентрикулярний спайк + синхронізований QRS: часто домінантний R у V1 і Q у I. Застосування: серцева недостатність зі зниженою ФВ та широким QRS (БЛНПГ).' },
  },
  en: {
   normal : { hr:75, badge:'Baseline', badgeClass:'', title:'Normal Sinus Rhythm', text:'Physiological baseline. Regular sinus rhythm. Use the HR slider to simulate sinus tachycardia or bradycardia.' },
   lvh : { hr:65, badge:'Hypertrophy', badgeClass:'warning', title:'Left Ventricular Hypertrophy', text:'Increased QRS amplitude (tall R in V5–V6), downsloping ST depression, and asymmetric T-wave inversion in left-sided leads. Deep S in V1–V2.' },
-  pe : { hr:115, badge:'Emergency', badgeClass:'danger', title:'Acute Pulmonary Embolism', text:'Sinus tachycardia, P-pulmonale. Classic S1Q3T3: S wave in I, pathological Q and T inversion in III/aVF. Incomplete RBBB pattern (rsR′ in V1).' },
-  stemi_inf: { hr:85, badge:'STEMI · Inferior', badgeClass:'danger', title:'STEMI - Inferior MI', text:'Occlusion of RCA or dominant LCx. ST elevation in II, III, aVF, maximal in III. Reciprocal ST depression in I and aVL - key sign of inferior MI. Always check V3R/V4R to rule out right ventricular infarction.' },
-  stemi_ant: { hr:88, badge:'STEMI · Anterior', badgeClass:'danger', title:'STEMI - Anterior MI', text:'LAD occlusion. ST elevation and QS complexes in V1–V4. Reciprocal ST depression in II, III, aVF. Anterior MI carries the largest infarct territory and highest mortality due to LV dysfunction.' },
-  stemi_lat: { hr:85, badge:'STEMI · Lateral', badgeClass:'danger', title:'STEMI - Lateral MI', text:'Occlusion of LCx or diagonal branch of LAD. ST elevation in I, aVL, V5–V6. Reciprocal depression in II, III, aVF and V1. Isolated lateral MI is uncommon - usually combined with anterior.' },
-  stemi_post: { hr:82, badge:'STEMI · Posterior ', badgeClass:'danger', title:'STEMI - Posterior MI', text:' Most commonly missed STEMI! No direct ST elevation in standard leads. Look for the mirror pattern in V1-V3: horizontal ST depression + dominant R (>S) + upright T - this is "reflected" posterior wall elevation. Often accompanies inferior MI. Confirm with posterior leads V7-V9.' },
-  stemi_rv:   { hr:80, badge:'STEMI · Right Ventricle ', badgeClass:'danger', title:'STEMI - Right Ventricular Infarction', text:'Proximal RCA occlusion. Shows inferior MI pattern (ST elevation in II, III, aVF) + ST elevation in V1 instead of reciprocal depression. Key signs: ST in III > ST in II; V1 elevation >= lead II elevation. Confirm with V4R (elevation >1 mm).' },
-  nstemi : { hr:80, badge:'Emergency', badgeClass:'danger', title:'Acute Coronary Syndrome (NSTEMI)', text:'Horizontal or downsloping ST depression and deep symmetric T-wave inversion - predominantly in V4–V6, I, aVL. No pathological Q waves.' },
-  valve_calc : { hr:78, badge:'Differential', badgeClass:'warning', title:'Valve Calcinosis - ECG Pseudo-ischemia (AS-ACS Paradox)', text:'Severe valve calcinosis (most often critical aortic stenosis ± mitral annular calcification) can produce an ECG pattern that mimics ischemia: LVH voltage criteria (tall R in I, aVL, V5–V6, deep S in V1–V2) combined with diffuse ST depression and T-wave inversion that does not fit a single vascular territory. Troponin is often mildly elevated (type 2 - supply/demand mismatch from LVH) even without symptoms or CAD. Key clues: no dynamic change on serial ECGs, and normal coronaries with valve calcification on echo.' },
-  infarct: { hr:70, badge:'Scar · Inferior', badgeClass:'warning', title:'Post-Infarction Cardiosclerosis - Inferior', text:'Pathological Q wave (width >0.03 s, amplitude >1/4 R). Most prominent in inferior leads (II, III, aVF). T-wave inversion in the same distribution.' },
+  pe : { hr:115, badge:'Emergency', badgeClass:'danger', title:'Acute Pulmonary Embolism', text:'Sinus tachycardia, P-pulmonale (P > 2.5 mm in II). S1Q3T3: deep S in I, Q wave and T inversion in III - classic but non-specific, seen in about 20% of cases. RV strain: T inversion in V1–V4 and III/aVF. Incomplete RBBB pattern (rsR′ in V1).' },
+  stemi_inf: { hr:85, badge:'STEMI · Inferior', badgeClass:'danger', title:'STEMI - Inferior MI', text:'Occlusion of the RCA (more often) or LCx. ST elevation in II, III, aVF. Reciprocal ST depression and T inversion in aVL. Favoring RCA: ST elevation III > II and ST depression in I. Always record V4R to rule out right ventricular infarction.' },
+  stemi_ant: { hr:88, badge:'STEMI · Anterior', badgeClass:'danger', title:'STEMI - Anterior MI', text:'LAD occlusion. ST elevation in V1–V6 ± I, aVL (here maximal in V2–V4). QS complexes in V1–V2, loss of R-wave height in V3–V4. Reciprocal ST depression in III and aVF. Anterior MI carries the largest infarct territory and high mortality due to LV dysfunction.' },
+  stemi_lat: { hr:85, badge:'STEMI · Lateral', badgeClass:'danger', title:'STEMI - Lateral MI', text:'Occlusion of LCx or a diagonal branch of the LAD. ST elevation in I, aVL, V5–V6. Reciprocal ST depression in III and aVF. Isolated lateral MI is uncommon - usually combined with anterior or inferior MI.' },
+  stemi_post: { hr:82, badge:'STEMI · Posterior ', badgeClass:'danger', title:'STEMI - Posterior MI', text:'Easily missed: no direct ST elevation in the standard leads. Look for the mirror pattern in V1–V3: horizontal ST depression + tall broad R (R/S > 1 in V2) + upright T. Often accompanies inferior or lateral MI. Confirm with V7–V9 (0.5 mm of elevation is enough).' },
+  stemi_rv:   { hr:80, badge:'STEMI · Right Ventricle ', badgeClass:'danger', title:'STEMI - Right Ventricular Infarction', text:'Proximal RCA occlusion complicating an inferior MI. ST elevation in II, III, aVF (III > II) + ST elevation in V1. ST elevation in V1 with ST depression in V2 is highly specific. Confirm with V4R (elevation >0.5 mm).' },
+  nstemi : { hr:80, badge:'Emergency', badgeClass:'danger', title:'Acute Coronary Syndrome (NSTEMI)', text:'Horizontal or downsloping ST depression (here I, II, V4–V6) and symmetric T-wave inversion in V4–V6, I, aVL. ST elevation in aVR may be present. No pathological Q waves. The diagnosis requires serial ECGs and troponin.' },
+  valve_calc : { hr:78, badge:'Differential', badgeClass:'warning', title:'Valve Calcinosis (Aortic Stenosis) - Pseudo-ischemia', text:'Severe calcific aortic stenosis overloads the LV and can mimic ACS. LVH voltage is combined with a strain pattern: ST depression ≥1 mm and asymmetric T inversion in I, aVL, V5–V6. Troponin can be elevated without obstructive CAD. A single ECG cannot distinguish it from NSTEMI: serial ECGs and troponin, echo (gradient and valve calcification) and, if needed, coronary angiography are required.' },
+  infarct: { hr:70, badge:'Scar · Inferior', badgeClass:'warning', title:'Post-Infarction Cardiosclerosis - Inferior', text:'Pathological Q wave (≥0.04 s or depth ≥1/4 R in two contiguous leads) in II, III, aVF. T-wave inversion in the same leads. ST is isoelectric.' },
   infarct_ant: { hr:70, badge:'Scar · Anterior', badgeClass:'warning', title:'Post-Infarction Cardiosclerosis - Anterior', text:'Pathological Q (often QS) in V1-V4, sometimes extending to I, aVL. Marker of a prior anterior MI. No acute ST changes - unlike STEMI, ST stays isoelectric.' },
   infarct_lat: { hr:70, badge:'Scar · Lateral', badgeClass:'warning', title:'Post-Infarction Cardiosclerosis - Lateral', text:'Pathological Q in I, aVL, V5-V6. Marker of a prior lateral MI, often combined with anterior. Morphology is stable, no ST dynamics.' },
-  infarct_post: { hr:70, badge:'Scar · Posterior', badgeClass:'warning', title:'Post-Infarction Cardiosclerosis - Posterior', text:'Mirror pattern in V1-V3: dominant R (>S) and a tall upright T instead of a pathological Q - the posterior wall is never seen directly on the standard 12 leads. No ST depression, unlike acute posterior STEMI.' },
+  infarct_post: { hr:70, badge:'Scar · Posterior', badgeClass:'warning', title:'Post-Infarction Cardiosclerosis - Posterior', text:'Mirror pattern in V1–V2 (V3): broad R ≥0.04 s, R > S, upright T. The posterior wall is not seen directly on the standard 12 leads, so look for Q waves in V7–V9. No ST depression, unlike acute posterior MI. A tall R in V1 also occurs in RBBB, RV hypertrophy and type A WPW.' },
   afib : { hr:110, badge:'Arrhythmia', badgeClass:'warning', title:'Atrial Fibrillation', text:'Absent P waves, fibrillation (f) waves, irregularly irregular ventricular response. Use the HR slider to adjust mean ventricular rate.' },
-  aflutter : { hr:150, badge:'Arrhythmia', badgeClass:'warning', title:'Atrial Flutter', text:'Continuous sawtooth F waves (~300/min), best seen in II, III, aVF. Classic 2:1 AV conduction gives a regular ventricular rate of ~150/min. QRS is usually narrow.' },
-  pvc : { hr:75, badge:'Arrhythmia', badgeClass:'warning', title:'Premature Ventricular Contractions', text:'Premature, wide, bizarre QRS with a full compensatory pause. Morphology changes by lead.' },
-  vt : { hr:155, badge:'Emergency', badgeClass:'danger', title:'Ventricular Tachycardia (VT)', text:'A run of wide, deformed ventricular complexes. P waves are not discernible. QRS axis is discordant in precordial vs limb leads.' },
+  aflutter : { hr:150, badge:'Arrhythmia', badgeClass:'warning', title:'Atrial Flutter', text:'Regular F waves at ~300/min: negative sawtooth in II, III, aVF and upright waves in V1. 2:1 AV conduction gives a regular ventricular rate of ~150/min. QRS is usually narrow.' },
+  pvc : { hr:75, badge:'Arrhythmia', badgeClass:'warning', title:'Premature Ventricular Contractions', text:'Premature wide (≥0.12 s) bizarre QRS with no preceding P and discordant ST and T. Followed by a full compensatory pause: the next normal beat comes after two R-R intervals. Here a PVC follows every normal beat (bigeminy); LBBB-like morphology points to a right ventricular origin.' },
+  vt : { hr:155, badge:'Emergency', badgeClass:'danger', title:'Ventricular Tachycardia (VT)', text:'Regular tachycardia with very broad QRS (often >0.16 s). Favoring VT: northwest axis (I and aVF negative, aVR positive), monophasic R in V1 with rS in V6, AV dissociation, capture and fusion beats.' },
   avblock1: { hr:75, badge:'AV Block I', badgeClass:'purple', title:'1st Degree AV Block', text:'Prolonged PR interval (>0.20 s), constant beat-to-beat. Every P conducts to the ventricles - no dropped QRS. QRS-T morphology is normal. Usually benign, block level is at the AV node.' },
-  avblock: { hr:80, badge:'Block', badgeClass:'purple', title:'Complete (3rd Degree) AV Block', text:'Complete AV dissociation: atrial rate follows the HR slider; ventricles beat at a fixed slow idioventricular rate (~35 bpm).' },
-  lbbb : { hr:70, badge:'Block', badgeClass:'purple', title:'Left Bundle Branch Block (LBBB)', text:'QRS >0.12 s, broad notched "M-shaped" R in I, aVL, V5–V6. QS or rS in V1–V3. Discordant ST and T.' },
-  rbbb : { hr:70, badge:'Block', badgeClass:'purple', title:'Right Bundle Branch Block (RBBB)', text:'QRS >0.12 s, rsR\' ("rabbit ears") in V1–V2. Wide, slurred terminal S in I, aVL, V5–V6. T-wave inversion in V1–V2 is a secondary, discordant change.' },
+  avblock: { hr:80, badge:'Block', badgeClass:'purple', title:'Complete (3rd Degree) AV Block', text:'Complete AV dissociation: atrial rate follows the HR slider; ventricles beat in a fixed slow ventricular escape rhythm (~35 bpm) with wide complexes (≥0.12 s). The PR interval keeps changing.' },
+  lbbb : { hr:70, badge:'Block', badgeClass:'purple', title:'Left Bundle Branch Block (LBBB)', text:'QRS ≥0.12 s, broad notched "M-shaped" R in I, aVL, V5–V6 with no Q wave. QS or rS in V1–V3. Discordant ST and T: ST elevation (<25% of S depth) with upright T in V1–V3, ST depression with T inversion in lateral leads.' },
+  rbbb : { hr:70, badge:'Block', badgeClass:'purple', title:'Right Bundle Branch Block (RBBB)', text:'QRS >0.12 s, rsR\' ("rabbit ears") in V1–V2. Wide, slurred terminal S in I, aVL, V5–V6. T-wave inversion in V1–V3 is a secondary, discordant change.' },
   hyperk : { hr:75, badge:'Metabolic', badgeClass:'purple', title:'Hyperkalemia', text:'Narrow, symmetric, peaked "tent-like" T waves - most prominent in V2–V5. Small or absent P. In severe cases - QRS widening.' },
-  hypok : { hr:75, badge:'Metabolic', badgeClass:'purple', title:'Hypokalemia', text:'Flattened T wave and a prominent U wave (best seen in II, V2–V5) - together they can mimic a prolonged QT. Mild ST depression. Arrhythmia risk in severe cases.' },
+  hypok : { hr:75, badge:'Metabolic', badgeClass:'purple', title:'Hypokalemia', text:'Flattened T wave and a prominent U wave (best seen in V2–V3) - together they can mimic a prolonged QT. Mild ST depression. Arrhythmia risk in severe cases.' },
   mobitz1: { hr:75, badge:'AV Block II', badgeClass:'purple', title:'2nd Degree AV Block, Mobitz Type I (Wenckebach)', text:'Progressive PR interval lengthening beat-to-beat until one P wave fails to conduct (dropped QRS). The cycle then resets with the shortest PR. Usually benign, block level is at the AV node.' },
-  mobitz2: { hr:70, badge:'AV Block II', badgeClass:'danger', title:'2nd Degree AV Block, Mobitz Type II', text:'Sudden dropped QRS with no preceding PR prolongation - the PR interval stays constant (normal or slightly prolonged). QRS is often wide (block below the AV node, in the His-Purkinje system). Dangerous - high risk of progression to complete heart block; pacemaker indication.' },
-  wpw : { hr:80, badge:'Pre-excitation', badgeClass:'warning', title:'WPW Syndrome (Wolff-Parkinson-White)', text:'Short PR interval (<0.12 s) and a delta wave - a slurred, slow initial QRS upstroke caused by an accessory pathway (bundle of Kent) bypassing the AV node. QRS is widened. Can mimic bundle branch block or even myocardial infarction. Risk of paroxysmal tachycardia; if AF occurs, risk of ventricular fibrillation.' },
+  mobitz2: { hr:70, badge:'AV Block II', badgeClass:'danger', title:'2nd Degree AV Block, Mobitz Type II', text:'Sudden dropped QRS with no preceding PR prolongation - the PR interval stays constant (normal or slightly prolonged). QRS is often wide (block below the AV node, in the His-Purkinje system). Dangerous - high risk of progression to complete heart block; pacemaker indication. Shown here with 4:3 conduction and wide QRS.' },
+  wpw : { hr:80, badge:'Pre-excitation', badgeClass:'warning', title:'WPW Syndrome (Wolff-Parkinson-White)', text:'Short PR interval (<0.12 s) and a delta wave - a slurred, slow initial QRS upstroke caused by an accessory pathway (bundle of Kent) bypassing the AV node. QRS is widened (>0.11 s) with secondary ST-T changes. Type A is shown: dominant R in V1 and a pseudo-Q in aVL. Can mimic bundle branch block or even myocardial infarction. Risk of paroxysmal tachycardia; if AF occurs, risk of ventricular fibrillation.' },
   sinusarr: { hr:70, badge:'Normal Variant', badgeClass:'', title:'Sinus (Respiratory) Arrhythmia', text:'Cyclical variation in heart rate linked to the respiratory cycle: rate increases on inspiration and decreases on expiration. P-QRS-T morphology is entirely normal - only the R-R interval varies. A physiological variant, most common in children and young adults.' },
-  pericarditis: { hr:95, badge:'Inflammation', badgeClass:'warning', title:'Acute Pericarditis', text:'Diffuse, concave ("saddle-shaped") ST elevation in nearly all leads (without reciprocal changes, unlike STEMI) plus PR segment depression - best seen in II, V5-V6. In aVR, the opposite: ST depression and PR elevation. Key distinction from STEMI is the lack of localization and reciprocity.' },
-  vvi : { hr:70, badge:'Pacemaker', badgeClass:'teal', title:'VVI - Single-Chamber Ventricular Pacing', text:'Ventricle-only pacing. A narrow pacing spike precedes each QRS. The QRS is wide (>0.12 s), LBBB-shaped, as the impulse originates from the RV apex. P waves absent or dissociated. Indications: AF with bradycardia, AV block.' },
+  pericarditis: { hr:95, badge:'Inflammation', badgeClass:'warning', title:'Acute Pericarditis', text:'Widespread concave ST elevation (typically 0.5–1 mm) and PR depression in most leads: I, II, aVF, V2–V6. The opposite in aVR: ST depression and PR elevation. ST/T ratio in V6 > 0.25. Unlike STEMI, the changes do not follow one artery and are reciprocal only in aVR (± V1).' },
+  vvi : { hr:70, badge:'Pacemaker', badgeClass:'teal', title:'VVI - Single-Chamber Ventricular Pacing', text:'Ventricle-only pacing. A narrow pacing spike precedes each QRS. The QRS is wide (>0.12 s), LBBB-shaped with a superior axis: negative in V1 and in II, III, aVF, as the impulse originates from the RV apex. P waves absent or dissociated. Indications: AF with bradycardia, AV block.' },
   aai : { hr:75, badge:'Pacemaker', badgeClass:'teal', title:'AAI - Single-Chamber Atrial Pacing', text:'Atrium paced only. Spike precedes P wave (slightly altered morphology). Normal AV conduction follows → narrow QRS. Indications: sick sinus syndrome with intact AV conduction.' },
-  ddd : { hr:70, badge:'Pacemaker', badgeClass:'teal', title:'DDD - Dual-Chamber Pacing', text:'Senses and paces both chambers. Two spikes: atrial spike before P, ventricular spike before QRS. Wide QRS (LBBB-like). Most physiological of single-lead modes. Indications: complete AV block with normal sinus function.' },
-  crt : { hr:65, badge:'Pacemaker', badgeClass:'teal', title:'CRT - Cardiac Resynchronization Therapy', text:'Biventricular pacing: RV and LV stimulated simultaneously, eliminating interventricular dyssynchrony. QRS narrows vs VVI/DDD. Atrial spike + P, then biventricular spike + synchronized QRS. Indications: HFrEF with wide QRS (LBBB).' },
+  ddd : { hr:70, badge:'Pacemaker', badgeClass:'teal', title:'DDD - Dual-Chamber Pacing', text:'Senses and paces both chambers. Two spikes: atrial spike before P, ventricular spike before QRS. Wide QRS (LBBB-like), negative in II, III, aVF. Preserves AV synchrony. Indications: complete AV block with normal sinus function.' },
+  crt : { hr:65, badge:'Pacemaker', badgeClass:'teal', title:'CRT - Cardiac Resynchronization Therapy', text:'Biventricular pacing: RV and LV stimulated simultaneously, eliminating interventricular dyssynchrony. QRS narrows vs VVI/DDD. Atrial spike + P, then biventricular spike + synchronized QRS: often a dominant R in V1 and a Q in I. Indications: HFrEF with wide QRS (LBBB).' },
  },
 };
 
@@ -1044,12 +1051,17 @@ const anatomyData = {
  ua: {
   P : { title:'Зубець P', text:'Деполяризація передсердь. Позитивний у I, II, aVF, V4–V6; негативний у aVR. Тривалість ≤0.10 с.' },
   PQ : { title:'Сегмент PQ (PR)', text:'Час проведення через АВ-вузол. Норма: 0.12–0.20 с. Подовжений - АВ-блокада I ст.' },
-  Q : { title:'Зубець Q', text:'Деполяризація МШП. Патологічний (>0.03 с або >1/4 R) - ознака перенесеного інфаркту.' },
+  Q : { title:'Зубець Q', text:'Деполяризація МШП. Патологічний (≥0.04 с або глибина ≥1/4 R у двох сусідніх відведеннях) - ознака інфаркту.' },
   R : { title:'Зубець R', text:'Головна позитивна хвиля QRS. Відображає деполяризацію основної маси шлуночків.' },
   S : { title:'Зубець S', text:'Кінцева деполяризація шлуночків (основи). Виражений S у V1–V3 при ГЛШ і ТЕЛА.' },
   ST : { title:'Сегмент ST', text:'Плато деполяризації шлуночків. Зсув від ізолінії - ключова ознака ішемії або інфаркту міокарда.' },
   T : { title:'Зубець T', text:'Реполяризація шлуночків. Інверсія - ішемія, перевантаження. Високий вузький T - гіперкаліємія.' },
   TP : { title:'Ізолінія (сегмент TP)', text:'Електрична діастола серця. Скорочується першою при тахікардії.' },
+  QS : { title:'Комплекс QS', text:'Повністю негативний QRS без зубця R. У V1–V2 або в кількох сусідніх відведеннях - еквівалент патологічного Q.' },
+  R2 : { title:'Зубець R′', text:'Друга позитивна хвиля QRS після S. Пізнє збудження правого шлуночка: rsR′ у V1–V2 при БПНПГ.' },
+  U : { title:'Хвиля U', text:'Невелика хвиля після T, найкраще видна у V2–V3. Виражена U - типова ознака гіпокаліємії.' },
+  DELTA: { title:'Дельта-хвиля', text:'Повільний початок QRS: частина шлуночків збуджується раніше через додатковий шлях в обхід АВ-вузла.' },
+  F : { title:'Хвилі тріпотіння (F)', text:'Регулярна активність передсердь ~300/хв. Негативна "пилка" у II, III, aVF, позитивні хвилі у V1.' },
   f : { title:'Хвилі фібриляції (f)', text:'Хаотична активність передсердь при ФП. Замість P - дрібні нерегулярні коливання.' },
   VT : { title:'Шлуночковий ектопічний', text:'Широкий аберантний комплекс. Походження з міокарда шлуночків, минаючи нормальну систему провідності.' },
   PVC: { title:'Шлуночкова екстрасистола', text:'Передчасне скорочення. Після ШЕ - повна компенсаторна пауза.' },
@@ -1062,12 +1074,17 @@ const anatomyData = {
  en: {
   P : { title:'P Wave', text:'Atrial depolarization. Positive in I, II, aVF, V4–V6; negative in aVR. Duration ≤0.10 s.' },
   PQ : { title:'PQ (PR) Interval', text:'AV nodal conduction time. Normal: 0.12–0.20 s. Prolonged = 1st degree AV block.' },
-  Q : { title:'Q Wave', text:'Septal depolarization. Pathological (>0.03 s or >1/4 R) = sign of prior infarction.' },
+  Q : { title:'Q Wave', text:'Septal depolarization. Pathological (≥0.04 s or depth ≥1/4 R in two contiguous leads) - sign of infarction.' },
   R : { title:'R Wave', text:'Main positive deflection of QRS. Reflects depolarization of the bulk of ventricular myocardium.' },
   S : { title:'S Wave', text:'Terminal ventricular depolarization (basal). Prominent S in V1–V3 in LVH and PE.' },
   ST : { title:'ST Segment', text:'Ventricular depolarization plateau. Displacement from isoelectric line - key sign of ischemia or MI.' },
   T : { title:'T Wave', text:'Ventricular repolarization. Inversion - ischemia, overload. Tall narrow T - hyperkalemia.' },
   TP : { title:'Isoelectric Line (TP segment)', text:'Electrical diastole. Shortens first during tachycardia.' },
+  QS : { title:'QS Complex', text:'Entirely negative QRS with no R wave. In V1–V2 or several contiguous leads it is a pathological Q equivalent.' },
+  R2 : { title:'R′ Wave', text:'Second positive QRS deflection after S. Late right ventricular activation: rsR′ in V1–V2 in RBBB.' },
+  U : { title:'U Wave', text:'Small wave after T, best seen in V2–V3. A prominent U wave is typical of hypokalemia.' },
+  DELTA: { title:'Delta Wave', text:'Slurred QRS onset: part of the ventricles is activated early through an accessory pathway bypassing the AV node.' },
+  F : { title:'Flutter (F) Waves', text:'Regular atrial activity at ~300/min. Negative sawtooth in II, III, aVF, upright waves in V1.' },
   f : { title:'Fibrillatory (f) Waves', text:'Chaotic atrial activity in AF. Instead of P waves - small, irregular oscillations.' },
   VT : { title:'Ventricular Ectopic Beat', text:'Wide aberrant complex originating from ventricular myocardium, bypassing the normal conduction system.' },
   PVC: { title:'Premature Ventricular Contraction', text:'Premature beat with full compensatory pause.' },
@@ -1079,185 +1096,500 @@ const anatomyData = {
  },
 };
 
-// КОЕФІЦІЄНТИ ВІДВЕДЕНЬ 
-// Кожен рядок: { p, qrs, t, st }
-// p, qrs, t - множники амплітуди (від'ємний = інвертований)
-// st - зсув ST у px (>0 депресія, <0 елевація)
-// Порядок: I II III aVR aVL aVF V1 V2 V3 V4 V5 V6
-const LC = {
- normal: [{p:0.7,qrs:0.7, t:0.7, st:0 },{p:1.0, qrs:1.0, t:1.0, st:0 },{p:0.5,qrs:0.5, t:0.5, st:0 },{p:-0.8,qrs:-0.8, t:-0.8,st:0 },{p:0.3, qrs:0.3, t:0.3, st:0 },{p:0.9, qrs:0.85, t:0.85,st:0 },{p:-0.3,qrs:-0.9, t:-0.3,st:0 },{p:0.2, qrs:-0.5, t:0.4, st:0 },{p:0.4,qrs:0.3, t:0.6, st:0 },{p:0.5,qrs:0.9, t:0.9, st:0 },{p:0.5,qrs:1.1, t:0.9, st:0 },{p:0.5,qrs:0.9, t:0.7, st:0 }],
- lvh: [{p:0.6,qrs:0.6, t:-0.5,st:10},{p:1.0, qrs:1.0, t:1.0, st:0 },{p:0.4,qrs:0.4, t:0.4, st:0 },{p:-0.7,qrs:-0.7, t:-0.7,st:0 },{p:0.5, qrs:0.5, t:-0.5,st:8 },{p:0.8, qrs:0.8, t:0.8, st:0 },{p:-0.2,qrs:-1.3, t:-0.4,st:0 },{p:0.2, qrs:-1.5, t:-0.5,st:0 },{p:0.4,qrs:0.2, t:0.3, st:0 },{p:0.5,qrs:1.2, t:0.7, st:0 },{p:0.5,qrs:1.6, t:-0.6,st:12},{p:0.5,qrs:1.4, t:-0.6,st:10}],
- pe: [{p:0.7,qrs:-0.5, t:0.4, st:0 },{p:1.0, qrs:1.0, t:1.0, st:0 },{p:0.6,qrs:0.5, t:-0.7,st:5 },{p:-0.9,qrs:-0.7, t:-0.5,st:0 },{p:0.3, qrs:0.3, t:0.3, st:0 },{p:0.8, qrs:0.7, t:-0.7,st:5 },{p:0.3, qrs:-1.1, t:-0.5,st:0 },{p:0.3, qrs:-0.7, t:-0.4,st:0 },{p:0.4,qrs:0.3, t:-0.3,st:0 },{p:0.5,qrs:0.7, t:0.5, st:0 },{p:0.5,qrs:0.8, t:0.7, st:0 },{p:0.5,qrs:0.7, t:0.6, st:0 }],
- // STEMI Нижній: елевація II, III, aVF; реципрокна депресія I, aVL, V1-V3
- // Порядок: I II III aVR aVL aVF V1 V2 V3 V4 V5 V6
- stemi_inf: [
-  {p:0.7,qrs:0.7, t:0.5, st:18 }, // I   - реципрокна депресія ST; T позитивний (норма)
-  {p:1.0,qrs:0.6, t:0.8, st:-50}, // II  - пряма елевація ★
-  {p:0.6,qrs:0.5, t:0.7, st:-55}, // III - пряма елевація ★ (найбільша)
-  {p:-0.8,qrs:-0.6,t:-0.5,st:0 }, // aVR - нейтральний
-  {p:0.4,qrs:0.4, t:0.4, st:20 }, // aVL - реципрокна депресія ST; T позитивний
-  {p:0.9,qrs:0.7, t:0.9, st:-48}, // aVF - пряма елевація ★
-  {p:-0.2,qrs:-0.7,t:0.3, st:15 },// V1  - реципрокна депресія
-  {p:0.2, qrs:-0.4,t:0.3, st:12 },// V2  - реципрокна депресія
-  {p:0.4, qrs:0.3, t:0.5, st:6  },// V3  - мінімальна реципрокна
-  {p:0.5, qrs:0.8, t:0.8, st:0  },// V4  - норма
-  {p:0.5, qrs:0.9, t:0.9, st:0  },// V5  - норма
-  {p:0.5, qrs:0.8, t:0.8, st:0  }, // V6  - норма
- ],
- // STEMI Передній: елевація V1–V4, Q у V1–V3; реципрокна депресія нижніх
- // ВАЖЛИВО: QS-патерн вмикається явним прапорцем lc.qs, а не знаком qrs -
- // бо aVR завжди фізіологічно від'ємний і теж підпав би під перевірку "qrs<0"
- stemi_ant: [
-  {p:0.7,qrs:0.6, t:0.5, st:0  }, // I   - норма/слабка елевація
-  {p:1.0,qrs:0.8, t:0.8, st:8  }, // II  - реципрокна депресія
-  {p:0.5,qrs:0.5, t:0.5, st:10 }, // III - реципрокна депресія
-  {p:-0.8,qrs:-0.5,t:-0.4,st:0 }, // aVR - нейтральний
-  {p:0.4,qrs:0.5, t:0.4, st:0  }, // aVL - слабка елевація
-  {p:0.8,qrs:0.7, t:0.7, st:10 }, // aVF - реципрокна депресія
-  {p:-0.1,qrs:-1.1,t:0.5, st:-50, qs:true},// V1  - елевація, QS-комплекс ★
-  {p:0.1, qrs:-0.9,t:0.6, st:-55, qs:true},// V2  - елевація, QS ★
-  {p:0.3, qrs:-0.5,t:0.7, st:-50, qs:true},// V3  - елевація, QS ★
-  {p:0.5, qrs:0.4, t:0.8, st:-40},// V4  - елевація ★
-  {p:0.5, qrs:0.9, t:0.8, st:5  },// V5  - норма/реципрокна
-  {p:0.5, qrs:0.8, t:0.7, st:5  }, // V6  - норма/реципрокна
- ],
- // STEMI Бічний: елевація I, aVL, V5–V6; реципрокна депресія нижніх + V1
- stemi_lat: [
-  {p:0.7,qrs:0.7, t:0.8, st:-45}, // I   - пряма елевація ★
-  {p:1.0,qrs:0.8, t:0.8, st:10 }, // II  - реципрокна депресія
-  {p:0.5,qrs:0.5, t:0.5, st:15 }, // III - реципрокна депресія
-  {p:-0.8,qrs:-0.6,t:-0.5,st:0 }, // aVR - нейтральний
-  {p:0.5, qrs:0.6, t:0.7, st:-48},// aVL - пряма елевація ★
-  {p:0.8, qrs:0.7, t:0.7, st:12 },// aVF - реципрокна депресія
-  {p:-0.2,qrs:-0.8,t:0.3, st:12 },// V1  - реципрокна депресія
-  {p:0.2, qrs:-0.4,t:0.3, st:8  },// V2  - реципрокна депресія
-  {p:0.4, qrs:0.4, t:0.5, st:0  },// V3  - нейтральний
-  {p:0.5, qrs:0.8, t:0.7, st:0  },// V4  - нейтральний
-  {p:0.5, qrs:0.9, t:0.8, st:-42},// V5  - пряма елевація ★
-  {p:0.5, qrs:0.9, t:0.8, st:-48}, // V6  - пряма елевація ★
- ],
- // STEMI Задній (задньобазальний): НЕ МАЄ прямої елевації у 12 стандартних відведеннях!
- // Ключ - дзеркальна картина у V1-V3: депресія ST + домінантний R + позитивний T
- // ВАЖЛИВО: "дзеркальна" морфологія вмикається явним прапорцем lc.post, а не порогом
- // амплітуди qrs - бо qrs≈0.9 трапляється й у "нормальних" відведеннях (II, aVF, V5)
- stemi_post: [
-  {p:0.7,qrs:0.7, t:0.6, st:0  }, // I   - норма
-  {p:1.0,qrs:0.9, t:0.9, st:0  }, // II  - норма
-  {p:0.6,qrs:0.7, t:0.7, st:0  }, // III - норма (чистий задній без нижнього компонента)
-  {p:-0.8,qrs:-0.7,t:-0.6,st:0 }, // aVR - нейтральний
-  {p:0.3, qrs:0.3, t:0.3, st:0  }, // aVL - нейтральний
-  {p:0.9, qrs:0.9, t:0.9, st:0  }, // aVF - норма
-  {p:-0.2,qrs:1.4, t:1.5, st:28, post:true }, // V1  - домінантний R, депресія ST, +T ★★★
-  {p:0.2, qrs:1.2, t:1.4, st:32, post:true }, // V2  - домінантний R, депресія ST ★★★
-  {p:0.3, qrs:0.9, t:1.1, st:25, post:true }, // V3  - підвищений R, депресія ST ★★
-  {p:0.5, qrs:0.8, t:0.9, st:5  }, // V4  - перехідна зона
-  {p:0.5, qrs:0.9, t:0.8, st:0  }, // V5  - норма
-  {p:0.5, qrs:0.8, t:0.7, st:0  }, // V6  - норма
- ],
- // STEMI Правого шлуночка: оклюзія проксимального відділу ПКА
- // Картина нижнього ІМ (II, III, aVF) + елевація ST у V1 замість реципрокної депресії
- // Ключова ознака: ST у III > ST у II; елевація V1 >= елевації II
- // Клінічна пастка: протипоказані нітрати та діуретики!
- stemi_rv: [
-  {p:0.7,qrs:0.7, t:0.5, st:18 }, // I   - реципрокна депресія ST
-  {p:1.0,qrs:0.6, t:0.8, st:-42}, // II  - пряма елевація (менша ніж III) ★
-  {p:0.6,qrs:0.5, t:0.7, st:-58}, // III - пряма елевація ★ (найбільша, III > II)
-  {p:-0.8,qrs:-0.6,t:-0.5,st:0 }, // aVR - нейтральний
-  {p:0.4,qrs:0.4, t:0.4, st:20 }, // aVL - реципрокна депресія ST
-  {p:0.9,qrs:0.7, t:0.9, st:-45}, // aVF - пряма елевація ★
-  {p:-0.2,qrs:-0.5,t:0.4, st:-42}, // V1  - ЕЛЕВАЦІЯ ST (ознака ПШ!) ★★★
-  {p:0.2, qrs:-0.4,t:0.3, st:6  }, // V2  - ізолінія або мінімальна депресія
-  {p:0.4, qrs:0.3, t:0.5, st:4  }, // V3  - мінімальна зміна
-  {p:0.5, qrs:0.8, t:0.8, st:0  }, // V4  - норма
-  {p:0.5, qrs:0.9, t:0.9, st:0  }, // V5  - норма
-  {p:0.5, qrs:0.8, t:0.8, st:0  }, // V6  - норма
- ],
- nstemi: [{p:0.7,qrs:0.7, t:-0.6,st:14},{p:1.0, qrs:1.0, t:1.0, st:0 },{p:0.4,qrs:0.4, t:0.4, st:0 },{p:-0.7,qrs:-0.7, t:-0.5,st:0 },{p:0.4, qrs:0.4, t:-0.5,st:10},{p:0.8, qrs:0.8, t:0.5, st:5 },{p:-0.2,qrs:-0.5, t:-0.3,st:0 },{p:0.2, qrs:-0.3, t:-0.4,st:8 },{p:0.4,qrs:0.5, t:-0.5,st:14},{p:0.5,qrs:0.9, t:-0.7,st:18},{p:0.5,qrs:1.0, t:-0.7,st:16},{p:0.5,qrs:0.8, t:-0.5,st:12}],
- // Кальциноз клапанів (AS-ACS парадокс): вольтажні критерії ГЛШ (високий R у I/aVL/V5-V6,
- // глибокий S у V1-V2) + дифузна депресія ST/інверсія T, що не вкладається в одну територію -
- // рендериться тим самим патерном, що й nstemi (getBaseComplex), лише інші коефіцієнти
- valve_calc: [{p:0.6,qrs:1.1, t:-0.6,st:8 },{p:0.9, qrs:1.0, t:0.2, st:3 },{p:0.4,qrs:0.5, t:0.1, st:2 },{p:-0.6,qrs:-0.9, t:0.3, st:0 },{p:0.4, qrs:0.9, t:-0.6,st:8 },{p:0.6, qrs:0.7, t:0.1, st:2 },{p:-0.2,qrs:-1.3, t:0.3, st:0 },{p:0.2, qrs:-1.2, t:0.2, st:2 },{p:0.4,qrs:0.3, t:-0.3,st:6 },{p:0.5,qrs:0.6, t:-0.5,st:10},{p:0.5,qrs:1.3, t:-0.7,st:14},{p:0.5,qrs:1.2, t:-0.7,st:12}],
- // Постінфарктний кардіосклероз - нижній (за замовчуванням "infarct"): див. нижче
- // ще 3 локалізації старого Q-хвильового ІМ, за аналогією до STEMI-локалізацій -
- // той самий рендер-патерн (домінантний патологічний Q), але st:0 усюди (без
- // гострого зсуву ST - зміни хронічні/загоєні)
- infarct: [{p:0.7,qrs:0.6, t:-0.4,st:0 },{p:1.0, qrs:1.0, t:1.0, st:0 },{p:0.6,qrs:0.9, t:-0.5,st:0 },{p:-0.7,qrs:-0.7, t:-0.5,st:0 },{p:0.4, qrs:0.4, t:-0.4,st:0 },{p:0.9, qrs:0.9, t:-0.4,st:0 },{p:-0.2,qrs:-0.5, t:-0.3,st:0 },{p:0.2, qrs:-0.3, t:0.3, st:0 },{p:0.4,qrs:0.5, t:0.5, st:0 },{p:0.5,qrs:0.8, t:0.7, st:0 },{p:0.5,qrs:0.9, t:0.8, st:0 },{p:0.5,qrs:0.8, t:0.7, st:0 }],
- // Постінфарктний - передній: патологічний Q у V1-V4 (аналог stemi_ant)
- infarct_ant: [
-  {p:0.7,qrs:0.8, t:0.4, st:0 }, // I   - легка задіяність
-  {p:1.0,qrs:1.0, t:0.8, st:0 }, // II  - норма
-  {p:0.5,qrs:0.5, t:0.5, st:0 }, // III - норма
-  {p:-0.8,qrs:-0.7,t:-0.5,st:0 }, // aVR - норма
-  {p:0.3, qrs:0.5, t:0.2, st:0 }, // aVL - легка задіяність
-  {p:0.85,qrs:0.8, t:0.7, st:0 }, // aVF - норма
-  {p:-0.2,qrs:-1.3,t:-0.4,st:0 }, // V1  - патологічний Q ★
-  {p:0.2, qrs:-0.9,t:-0.5,st:0 }, // V2  - патологічний Q ★
-  {p:0.3, qrs:0.7, t:-0.4,st:0 }, // V3  - патологічний Q ★
-  {p:0.5, qrs:1.2, t:-0.2,st:0 }, // V4  - перехідна зона
-  {p:0.5, qrs:1.0, t:0.7, st:0 }, // V5  - норма
-  {p:0.5, qrs:0.8, t:0.6, st:0 }, // V6  - норма
- ],
- // Постінфарктний - бічний: патологічний Q у I, aVL, V5-V6 (аналог stemi_lat)
- infarct_lat: [
-  {p:0.7, qrs:1.1, t:-0.4,st:0 }, // I   - патологічний Q ★
-  {p:1.0, qrs:0.9, t:0.7, st:0 }, // II  - норма
-  {p:0.5, qrs:0.5, t:0.5, st:0 }, // III - норма
-  {p:-0.8,qrs:-0.7,t:-0.5,st:0 }, // aVR - норма
-  {p:0.3, qrs:0.7, t:-0.4,st:0 }, // aVL - патологічний Q ★
-  {p:0.85,qrs:0.8, t:0.7, st:0 }, // aVF - норма
-  {p:-0.2,qrs:-0.7,t:0.3, st:0 }, // V1  - норма
-  {p:0.2, qrs:-0.4,t:0.4, st:0 }, // V2  - норма
-  {p:0.3, qrs:0.3, t:0.6, st:0 }, // V3  - норма
-  {p:0.5, qrs:0.9, t:0.8, st:0 }, // V4  - норма
-  {p:0.5, qrs:1.4, t:-0.3,st:0 }, // V5  - патологічний Q ★
-  {p:0.5, qrs:1.2, t:-0.4,st:0 }, // V6  - патологічний Q ★
- ],
- // Постінфарктний - задній: дзеркальний патерн у V1-V3 (домінантний R, високий T),
- // st:0 усюди - на відміну від stemi_post тут немає гострої депресії ST
- infarct_post: [
-  {p:0.7,qrs:0.7, t:0.6, st:0 }, // I   - норма
-  {p:1.0,qrs:0.9, t:0.9, st:0 }, // II  - норма
-  {p:0.6,qrs:0.7, t:0.7, st:0 }, // III - норма
-  {p:-0.8,qrs:-0.7,t:-0.6,st:0 }, // aVR - норма
-  {p:0.3, qrs:0.3, t:0.3, st:0 }, // aVL - норма
-  {p:0.9, qrs:0.9, t:0.9, st:0 }, // aVF - норма
-  {p:-0.2,qrs:1.3, t:1.4, st:0, post:true }, // V1  - домінантний R ★
-  {p:0.2, qrs:1.1, t:1.3, st:0, post:true }, // V2  - домінантний R ★
-  {p:0.3, qrs:0.8, t:1.0, st:0, post:true }, // V3  - домінантний R ★
-  {p:0.5, qrs:0.8, t:0.9, st:0 }, // V4  - перехідна зона
-  {p:0.5, qrs:0.9, t:0.8, st:0 }, // V5  - норма
-  {p:0.5, qrs:0.8, t:0.7, st:0 }, // V6  - норма
- ],
- afib: [{p:0.0,qrs:0.7, t:0.7, st:0 },{p:0.0, qrs:1.0, t:1.0, st:0 },{p:0.0,qrs:0.5, t:0.5, st:0 },{p:0.0, qrs:-0.8, t:-0.7,st:0 },{p:0.0, qrs:0.3, t:0.3, st:0 },{p:0.0, qrs:0.8, t:0.8, st:0 },{p:0.0, qrs:-0.7, t:-0.3,st:0 },{p:0.0, qrs:-0.4, t:0.3, st:0 },{p:0.0,qrs:0.3, t:0.5, st:0 },{p:0.0,qrs:0.9, t:0.8, st:0 },{p:0.0,qrs:1.0, t:0.9, st:0 },{p:0.0,qrs:0.8, t:0.7, st:0 }],
- pvc: [{p:0.7,qrs:0.7, t:0.7, st:0 },{p:1.0, qrs:1.0, t:1.0, st:0 },{p:0.5,qrs:0.5, t:0.5, st:0 },{p:-0.8,qrs:-0.8, t:-0.7,st:0 },{p:0.3, qrs:0.3, t:0.3, st:0 },{p:0.9, qrs:0.9, t:0.8, st:0 },{p:-0.2,qrs:-1.1, t:-0.6,st:0 },{p:0.2, qrs:-0.8, t:-0.5,st:0 },{p:0.4,qrs:0.4, t:0.5, st:0 },{p:0.5,qrs:1.0, t:0.9, st:0 },{p:0.5,qrs:1.1, t:1.0, st:0 },{p:0.5,qrs:0.9, t:0.8, st:0 }],
- vt: [{p:0.0,qrs:0.8, t:0.7, st:0 },{p:0.0, qrs:1.0, t:1.0, st:0 },{p:0.0,qrs:0.6, t:0.6, st:0 },{p:0.0, qrs:-0.9, t:-0.8,st:0 },{p:0.0, qrs:0.4, t:0.4, st:0 },{p:0.0, qrs:0.8, t:0.7, st:0 },{p:0.0, qrs:-1.1, t:-0.8,st:0 },{p:0.0, qrs:-0.9, t:-0.7,st:0 },{p:0.0,qrs:-0.5, t:-0.4,st:0 },{p:0.0,qrs:0.5, t:0.5, st:0 },{p:0.0,qrs:0.9, t:0.8, st:0 },{p:0.0,qrs:1.0, t:0.9, st:0 }],
- avblock: [{p:0.7,qrs:0.6, t:0.6, st:0 },{p:1.0, qrs:1.0, t:1.0, st:0 },{p:0.5,qrs:0.5, t:0.5, st:0 },{p:-0.8,qrs:-0.8, t:-0.8,st:0 },{p:0.3, qrs:0.3, t:0.3, st:0 },{p:0.9, qrs:0.9, t:0.9, st:0 },{p:-0.2,qrs:-0.9, t:-0.4,st:0 },{p:0.2, qrs:-0.5, t:0.3, st:0 },{p:0.4,qrs:0.4, t:0.5, st:0 },{p:0.5,qrs:0.9, t:0.8, st:0 },{p:0.5,qrs:1.0, t:0.9, st:0 },{p:0.5,qrs:0.9, t:0.8, st:0 }],
- lbbb: [{p:0.7,qrs:0.9, t:-0.9,st:14},{p:1.0, qrs:1.0, t:1.0, st:0 },{p:0.4,qrs:-0.5, t:0.5, st:-8},{p:-0.8,qrs:-0.7, t:-0.7,st:0 },{p:0.5, qrs:0.8, t:-0.8,st:12},{p:0.8, qrs:-0.4, t:0.5, st:-6},{p:-0.1,qrs:-1.2, t:0.7, st:-10},{p:0.1,qrs:-1.1, t:0.6, st:-8},{p:0.3,qrs:-0.5, t:0.4, st:-5},{p:0.5,qrs:0.6, t:-0.5,st:8 },{p:0.5,qrs:1.1, t:-0.9,st:14},{p:0.5,qrs:1.0, t:-0.8,st:12}],
- // БПНПГ: дзеркало БЛНПГ - той самий рендер (два "горби" в одному напрямку -
- // широкий розщеплений комплекс), але афектовані відведення поміняні місцями:
- // rsR' (подвійний позитивний горб) у V1-V2, широкий сповільнений S у I/aVL/V5-V6
- rbbb: [{p:0.7,qrs:-0.8, t:0.4, st:0 },{p:1.0, qrs:1.0, t:0.8, st:0 },{p:0.5,qrs:0.5, t:0.4, st:0 },{p:-0.8,qrs:-0.6, t:-0.5,st:0 },{p:0.3, qrs:-0.6, t:0.3, st:0 },{p:0.8, qrs:0.5, t:0.5, st:0 },{p:-0.2,qrs:1.3, t:-0.6,st:0 },{p:0.2, qrs:1.2, t:-0.5,st:0 },{p:0.4,qrs:0.6, t:0.3, st:0 },{p:0.5,qrs:0.5, t:0.5, st:0 },{p:0.5,qrs:-0.9, t:0.6, st:0 },{p:0.5,qrs:-0.8, t:0.6, st:0 }],
- hyperk: [{p:0.4,qrs:0.7, t:0.7, st:0 },{p:0.5, qrs:1.0, t:1.0, st:0 },{p:0.3,qrs:0.5, t:0.6, st:0 },{p:-0.4,qrs:-0.8, t:-0.8,st:0 },{p:0.2, qrs:0.3, t:0.4, st:0 },{p:0.4, qrs:0.7, t:0.8, st:0 },{p:-0.1,qrs:-0.6, t:0.7, st:0 },{p:0.1, qrs:-0.4, t:1.3, st:0 },{p:0.3,qrs:0.4, t:1.5, st:0 },{p:0.4,qrs:0.8, t:1.4, st:0 },{p:0.4,qrs:0.9, t:1.1, st:0 },{p:0.4,qrs:0.8, t:0.9, st:0 }],
- // Гіпокаліємія: сплощений T (амплітуда занижена прямо у формулі рендеру) +
- // виражена U-хвиля після T, легка депресія ST - найкраще видно у II, V2-V5
- hypok: [{p:0.7,qrs:0.7, t:0.4, st:4 },{p:1.0, qrs:1.0, t:0.5, st:5 },{p:0.4,qrs:0.4, t:0.3, st:3 },{p:-0.7,qrs:-0.7, t:-0.3,st:0 },{p:0.3, qrs:0.3, t:0.2, st:3 },{p:0.8, qrs:0.8, t:0.4, st:4 },{p:-0.2,qrs:-0.5, t:0.3, st:0 },{p:0.2, qrs:-0.3, t:0.4, st:6 },{p:0.4,qrs:0.4, t:0.4, st:6 },{p:0.5,qrs:0.8, t:0.4, st:6 },{p:0.5,qrs:0.9, t:0.4, st:5 },{p:0.5,qrs:0.8, t:0.4, st:4 }],
- // WPW: скорочений PQ + дельта-хвиля. Тип А (додатковий шлях лівосторонній) - домінантний R
- // у V1 (може імітувати БПНПГ або задній ІМ - навмисно закладено як діагностична пастка)
- // Порядок: I II III aVR aVL aVF V1 V2 V3 V4 V5 V6
- wpw: [{p:0.7,qrs:0.7, t:0.6, st:0 },{p:1.0, qrs:0.9, t:0.8, st:0 },{p:0.5,qrs:0.5, t:0.5, st:0 },{p:-0.8,qrs:-0.7, t:-0.6,st:0 },{p:0.3, qrs:0.4, t:0.3, st:0 },{p:0.9, qrs:0.8, t:0.7, st:0 },{p:-0.3,qrs:0.8, t:-0.3,st:0 },{p:0.2, qrs:0.6, t:0.3, st:0 },{p:0.4,qrs:0.5, t:0.4, st:0 },{p:0.5,qrs:0.9, t:0.7, st:0 },{p:0.5,qrs:1.0, t:0.6, st:0 },{p:0.5,qrs:0.9, t:0.5, st:0 }],
- // Перикардит: дифузна елевація ST майже в усіх відведеннях, реципрокна депресія лише в aVR
- // st: >0 депресія, <0 елевація (як і скрізь у файлі)
- pericarditis: [{p:0.7,qrs:0.6, t:0.6, st:-18},{p:1.0, qrs:0.9, t:0.9, st:-20},{p:0.5,qrs:0.5, t:0.5, st:-15},{p:-0.8,qrs:-0.6, t:-0.6,st:22 },{p:0.3, qrs:0.3, t:0.3, st:-10},{p:0.8, qrs:0.7, t:0.7, st:-16},{p:-0.2,qrs:-0.5, t:0.2, st:-5 },{p:0.2, qrs:-0.3, t:0.4, st:-14},{p:0.4,qrs:0.4, t:0.5, st:-18},{p:0.5,qrs:0.8, t:0.6, st:-20},{p:0.5,qrs:0.9, t:0.6, st:-22},{p:0.5,qrs:0.8, t:0.6, st:-20}],
- // Кардіостимулятори: qrs - ширина/напрямок стимульованого QRS, p - наявність P, spike_a/spike_v - наявність спайку
- // Порядок: I II III aVR aVL aVF V1 V2 V3 V4 V5 V6
- vvi: [{p:0,qrs:-0.8, t:0.7, st:0},{p:0, qrs:1.0, t:1.0, st:0},{p:0, qrs:0.6, t:0.6, st:0},{p:0, qrs:-0.7, t:-0.6,st:0},{p:0, qrs:-0.6, t:0.5, st:0},{p:0, qrs:0.8, t:0.8, st:0},{p:0, qrs:-1.1, t:0.8, st:0},{p:0, qrs:-0.9, t:0.7, st:0},{p:0,qrs:-0.5, t:0.5, st:0},{p:0,qrs:0.6, t:-0.5,st:0},{p:0,qrs:1.0, t:-0.8,st:0},{p:0,qrs:0.9, t:-0.7,st:0}],
- aai: [{p:0.8,qrs:0.7,t:0.7, st:0},{p:1.0,qrs:1.0, t:1.0, st:0},{p:0.5,qrs:0.5, t:0.5, st:0},{p:-0.8,qrs:-0.8,t:-0.8,st:0},{p:0.3,qrs:0.3,t:0.3,st:0},{p:0.9,qrs:0.85,t:0.85,st:0},{p:-0.3,qrs:-0.9,t:-0.3,st:0},{p:0.2,qrs:-0.5,t:0.4,st:0},{p:0.4,qrs:0.3,t:0.6,st:0},{p:0.5,qrs:0.9,t:0.9,st:0},{p:0.5,qrs:1.1,t:0.9,st:0},{p:0.5,qrs:0.9,t:0.7,st:0}],
- ddd: [{p:0.7,qrs:-0.8,t:0.7, st:0},{p:0.8,qrs:1.0, t:1.0, st:0},{p:0.4,qrs:0.6, t:0.6, st:0},{p:-0.7,qrs:-0.7,t:-0.6,st:0},{p:0.3,qrs:-0.6,t:0.5,st:0},{p:0.7,qrs:0.8, t:0.8, st:0},{p:-0.2,qrs:-1.1,t:0.8,st:0},{p:0.1,qrs:-0.9,t:0.7,st:0},{p:0.3,qrs:-0.5,t:0.5,st:0},{p:0.4,qrs:0.6,t:-0.5,st:0},{p:0.4,qrs:1.0,t:-0.8,st:0},{p:0.4,qrs:0.9,t:-0.7,st:0}],
- crt: [{p:0.7,qrs:-0.6,t:0.6, st:0},{p:0.8,qrs:0.9, t:0.9, st:0},{p:0.4,qrs:0.5, t:0.5, st:0},{p:-0.7,qrs:-0.6,t:-0.5,st:0},{p:0.3,qrs:-0.5,t:0.4,st:0},{p:0.7,qrs:0.7, t:0.7, st:0},{p:-0.2,qrs:-0.8,t:0.6,st:0},{p:0.1,qrs:-0.6,t:0.5,st:0},{p:0.3,qrs:0.4, t:0.4, st:0},{p:0.4,qrs:0.7,t:-0.4,st:0},{p:0.4,qrs:0.9,t:-0.6,st:0},{p:0.4,qrs:0.8,t:-0.5,st:0}],
-};
-
+// ENGINE:START
+// Модель ЕКГ. Амплітуди в мм (10 мм = 1 мВ), плюс = вгору; час у мс.
+// Задано лише незалежні відведення I, II, V1-V6. III, aVR, aVL, aVF обчислюються з I та II
+// (Ейнтховен/Гольдбергер), тому реципрокні зміни завжди узгоджені між відведеннями.
+// Критерії станів і джерела - у tests/ecg-criteria.test.js.
 const LEAD_NAMES = ['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'];
 const LEAD_IDX = Object.fromEntries(LEAD_NAMES.map((n,i)=>[n,i]));
+const BASE_LEADS = ['I','II','V1','V2','V3','V4','V5','V6'];
+const SAMPLE_MS = 2;
+
+// qrs: [амплітуда, тривалість, форма?]; j - точка J; st - кінець ST; t, u - піки; prd - зсув сегмента PQ
+const NORMAL_LEADS = {
+ I : { p:0.8, qrs:[[-0.5,15],[6,40],[-1,35]],    t:2 },
+ II: { p:1.3, qrs:[[-0.5,15],[10,40],[-1.2,35]], t:3 },
+ V1: { p:[0.6,-0.5], qrs:[[1.5,30],[-7.5,60]],   t:-0.8 },
+ V2: { p:0.6, qrs:[[3,30],[-8,60]],              t:3.5 },
+ V3: { p:0.6, qrs:[[6,40],[-6,50]],              t:4 },
+ V4: { p:0.7, qrs:[[-0.5,12],[10,45],[-3,33]],   t:3.8 },
+ V5: { p:0.7, qrs:[[-0.8,18],[10,42],[-1.5,30]], t:3.2 },
+ V6: { p:0.7, qrs:[[-0.8,18],[8,45],[-0.6,27]],  t:2.3 },
+};
+function withLeads(base, patch) {
+ return Object.fromEntries(BASE_LEADS.map(l => [l, { ...base[l], ...(patch[l]||{}) }]));
+}
+
+const TIMING = { pr:160, pw:90, qrs:90, tOn:170, tp:290, te:370 };
+const LVH_T = { tp:320, te:380 }; // strain: повільний спад і швидке повернення T
+const WIDE = { tOn:225, tp:345, te:435 };
+
+const LBBB_LEADS = withLeads(NORMAL_LEADS, {
+ I : { qrs:[[8,145,'notch']],        j:-0.6, st:-1.0, t:-2.2 },
+ II: { qrs:[[5,145,'notch']],        j:-0.2, st:-0.4, t:-0.6 },
+ V1: { qrs:[[1,22],[-13,123]],       j:1.5,  st:2.0,  t:4.5 },
+ V2: { qrs:[[1,20],[-16,125]],       j:2.0,  st:2.6,  t:5.5 },
+ V3: { qrs:[[1.5,22],[-14,123]],     j:1.6,  st:2.0,  t:5 },
+ V4: { qrs:[[4,50],[-7,95]],         j:0.4,  st:0.6,  t:2 },
+ V5: { qrs:[[9,145,'notch']],        j:-0.8, st:-1.2, t:-2.5 },
+ V6: { qrs:[[10,145,'notch']],       j:-0.8, st:-1.3, t:-3 },
+});
+const RBBB_LEADS = withLeads(NORMAL_LEADS, {
+ I : { qrs:[[-0.5,15],[6,45],[-2.5,75,'slur']],  t:2 },
+ II: { qrs:[[-0.3,15],[8,45],[-1.5,75,'slur']],  t:2.5 },
+ V1: { qrs:[[2,25],[-2.5,30],[8,80]],  j:-0.3, st:-0.6, t:-2.5 },
+ V2: { qrs:[[3,28],[-4,32],[6,75]],    j:-0.3, st:-0.6, t:-2.5 },
+ V3: { qrs:[[4,35],[-6,45],[2,55]],    t:-1 },
+ V4: { qrs:[[-0.3,12],[9,48],[-3,75,'slur']],    t:3 },
+ V5: { qrs:[[-0.6,15],[9,45],[-3,75,'slur']],    t:3 },
+ V6: { qrs:[[-0.6,15],[8,45],[-2.5,75,'slur']],  t:2.5 },
+});
+// Стимуляція з верхівки ПШ: верхня вісь (негативні II, III, aVF), переважно негативний V1
+const RV_PACED_LEADS = withLeads(NORMAL_LEADS, {
+ I : { qrs:[[4,160,'notch']],   j:-0.4, st:-0.6, t:-1.8 },
+ II: { qrs:[[-7,160,'notch']],  j:0.7,  st:1.0,  t:2.8 },
+ V1: { qrs:[[-11,160]],         j:1.2,  st:1.6,  t:4 },
+ V2: { qrs:[[-14,160]],         j:1.5,  st:2,    t:5 },
+ V3: { qrs:[[-13,160]],         j:1.4,  st:1.8,  t:4.5 },
+ V4: { qrs:[[1.5,35],[-9,125]], j:1,    st:1.2,  t:3 },
+ V5: { qrs:[[3,60],[-6,100]],   j:0.4,  st:0.5,  t:1.5 },
+ V6: { qrs:[[5,95],[-2,65]],    j:-0.2, st:-0.3, t:-1 },
+});
+
+const ECG_MODELS = {
+ normal: { leads: NORMAL_LEADS },
+ lvh: { qrs:105, leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[-0.8,20],[13,65],[-0.5,20]], j:-0.5, st:-1.3, t:-2.5, ...LVH_T },
+  II: { qrs:[[-0.6,20],[9,65],[-1,20]],    j:-0.2, st:-0.4, t:0.6,  ...LVH_T },
+  V1: { qrs:[[1,25],[-17,80]],  j:1,   st:1.5, t:3.5 },
+  V2: { qrs:[[1.5,25],[-21,80]],j:1.2, st:1.8, t:4.5 },
+  V3: { qrs:[[3,30],[-13,75]],  j:0.8, st:1,   t:4 },
+  V4: { qrs:[[-0.5,15],[14,60],[-7,30]], t:1 },
+  V5: { qrs:[[-1,20],[25,65],[-2,20]],   j:-0.8, st:-1.8, t:-4,   ...LVH_T },
+  V6: { qrs:[[-1,20],[19,65],[-0.5,20]], j:-0.7, st:-1.6, t:-3.5, ...LVH_T },
+ }) },
+ valve_calc: { qrs:105, leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[-0.8,20],[11,65],[-0.5,20]], j:-0.9, st:-1.7, t:-3.2, ...LVH_T },
+  II: { qrs:[[-0.6,20],[8,65],[-1,20]],    j:-0.4, st:-0.8, t:-0.6, ...LVH_T },
+  V1: { qrs:[[1,25],[-15,80]],   j:0.8, st:1.2, t:3 },
+  V2: { qrs:[[1.5,25],[-18,80]], j:1,   st:1.4, t:4 },
+  V3: { qrs:[[3,30],[-11,75]],   t:2.5 },
+  V4: { qrs:[[-0.5,15],[14,60],[-5,30]],  j:-0.7, st:-1.4, t:-2.5, ...LVH_T },
+  V5: { qrs:[[-1,20],[22,65],[-1.5,20]],  j:-1.3, st:-2.4, t:-5,   ...LVH_T },
+  V6: { qrs:[[-1,20],[18,65],[-0.5,20]],  j:-1.2, st:-2.2, t:-4.5, ...LVH_T },
+ }) },
+ // S1Q3T3 + P-pulmonale + неповна БПНПГ + інверсія T у V1-V4 (перевантаження ПШ)
+ pe: { pr:150, qrs:108, leads: withLeads(NORMAL_LEADS, {
+  I : { p:0.8, qrs:[[4,36],[-4,72]],                 t:1.8 },
+  II: { p:3,   qrs:[[1.5,30],[4.5,55],[-0.8,23]],    t:0.3 },
+  V1: { p:[1.6,-0.4], qrs:[[1.5,22],[-3,30],[4,56]], t:-2.5 },
+  V2: { p:1.2, qrs:[[2.5,25],[-6,35],[2,48]],        t:-3 },
+  V3: { qrs:[[4,35],[-7,73]], t:-3 },
+  V4: { qrs:[[5,45],[-6,63]], t:-1.8 },
+  V5: { qrs:[[6,45],[-5,63]], t:1.5 },
+  V6: { qrs:[[6,45],[-4,63]], t:1.5 },
+ }) },
+ stemi_ant: { leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[-0.5,15],[5,40],[-0.8,35]], j:0.6,  st:0.9,  t:2.5 },
+  II: { qrs:[[-0.5,15],[8,40],[-1,35]],   j:-0.2, st:-0.4, t:1.2 },
+  V1: { qrs:[[-8,90]],         j:1.5, st:2.0, t:4 },
+  V2: { qrs:[[-9,90]],         j:3.0, st:4.0, t:7 },
+  V3: { qrs:[[2,28],[-5,62]],  j:3.5, st:4.5, t:8 },
+  V4: { qrs:[[-1,20],[4,45],[-1,25]],     j:2.5, st:3.5, t:7 },
+  V5: { qrs:[[-0.8,18],[6,45],[-0.5,27]], j:1.2, st:1.8, t:5 },
+  V6: { j:0.5, st:0.8, t:3 },
+ }) },
+ stemi_inf: { leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[-0.3,15],[4.5,45],[-0.8,30]],  j:-0.7, st:-1.0, t:-0.3 },
+  II: { qrs:[[-1.5,28],[7,40],[-0.3,22]],    j:1.8,  st:2.4,  t:5 },
+ }) },
+ stemi_lat: { leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[-1.2,25],[5,42],[-0.3,23]], j:1.2,  st:1.7,  t:4 },
+  II: { qrs:[[-0.4,15],[8,45],[-1,30]],   j:-0.2, st:-0.3, t:1.5 },
+  V4: { j:0.4, st:0.6, t:4 },
+  V5: { j:1.5, st:2.0, t:5.5 },
+  V6: { j:1.5, st:2.1, t:5 },
+ }) },
+ // Дзеркало задньої стінки: широкий R, горизонтальна депресія ST, позитивний T у V1-V3
+ stemi_post: { leads: withLeads(NORMAL_LEADS, {
+  V1: { qrs:[[5,45],[-4,45]],   j:-1,   st:-1,   t:2.5 },
+  V2: { qrs:[[9,50],[-5,40]],   j:-2,   st:-2,   t:4.5 },
+  V3: { qrs:[[10,50],[-4,40]],  j:-1.8, st:-1.8, t:4.5 },
+  V4: { j:-0.5, st:-0.5 },
+ }) },
+ stemi_rv: { leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[-0.3,15],[4.5,45],[-0.8,30]],  j:-1.2, st:-1.6, t:-0.8 },
+  II: { qrs:[[-1.5,28],[7,40],[-0.3,22]],    j:1.5,  st:2.0,  t:4.5 },
+  V1: { j:1.5,  st:1.8,  t:2.5 },
+  V2: { j:-0.9, st:-1.2, t:2 },
+  V3: { j:-0.4, st:-0.5, t:3 },
+ }) },
+ nstemi: { leads: withLeads(NORMAL_LEADS, {
+  I : { j:-1,   st:-1,   t:-1.6 },
+  II: { j:-1,   st:-1,   t:-1 },
+  V2: { t:2 },
+  V3: { j:-0.6, st:-0.6, t:-1 },
+  V4: { j:-1.8, st:-1.8, t:-3 },
+  V5: { j:-2,   st:-2,   t:-3.5 },
+  V6: { j:-1.6, st:-1.6, t:-3 },
+ }) },
+ infarct: { leads: withLeads(NORMAL_LEADS, {
+  I : { t:1 },
+  II: { qrs:[[-3,48],[6,30],[-0.3,12]], t:-1.2 },
+ }) },
+ infarct_ant: { leads: withLeads(NORMAL_LEADS, {
+  V1: { qrs:[[-8,90]], t:-1.2 },
+  V2: { qrs:[[-9,90]], t:-2.5 },
+  V3: { qrs:[[-6,50],[2,22],[-1,18]],   t:-3 },
+  V4: { qrs:[[-3.5,48],[5,28],[-1,14]], t:-2 },
+  V5: { qrs:[[-0.8,18],[7,45],[-1,27]], t:0.8 },
+ }) },
+ infarct_lat: { leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[-2.5,48],[5,30],[-0.3,12]], t:-1.2 },
+  II: { qrs:[[-0.3,15],[7,45],[-1,30]],   t:1.5 },
+  V5: { qrs:[[-3.5,48],[7,30],[-0.5,12]], t:-1.5 },
+  V6: { qrs:[[-3,48],[6,30],[-0.4,12]],   t:-1.5 },
+ }) },
+ infarct_post: { leads: withLeads(NORMAL_LEADS, {
+  V1: { qrs:[[7,50],[-3,40]],  t:3 },
+  V2: { qrs:[[10,50],[-4,40]], t:5 },
+  V3: { qrs:[[10,50],[-3,40]], t:4.5 },
+ }) },
+ pericarditis: { leads: withLeads(NORMAL_LEADS, {
+  I : { prd:-0.5, j:0.8, st:0.9, t:2 },
+  II: { prd:-0.8, j:1.0, st:1.1, t:3 },
+  V2: { prd:-0.4, j:0.8, st:0.9, t:3.2 },
+  V3: { prd:-0.5, j:1.0, st:1.1, t:3.8 },
+  V4: { prd:-0.6, j:1.0, st:1.1, t:3.8 },
+  V5: { prd:-0.6, j:1.0, st:1.1, t:3.2 },
+  V6: { prd:-0.6, j:0.9, st:1.0, t:2.6 },
+ }) },
+ lbbb: { qrs:145, ...WIDE, leads: LBBB_LEADS },
+ rbbb: { qrs:135, tOn:210, tp:330, te:410, leads: RBBB_LEADS },
+ // WPW тип A (лівобічний шлях): домінантний R у V1, псевдо-Q в aVL
+ wpw: { pr:100, qrs:130, delta:42, tOn:205, tp:320, te:400, leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[4,100,'delta'],[-1,30]],   t:1.5 },
+  II: { qrs:[[11,100,'delta'],[-1,30]],  t:1 },
+  V1: { qrs:[[7,100,'delta'],[-1.5,30]], t:-1.5 },
+  V2: { qrs:[[10,100,'delta'],[-2,30]],  t:-1.5 },
+  V3: { qrs:[[10,100,'delta'],[-2,30]],  t:-0.8 },
+  V4: { qrs:[[11,100,'delta'],[-1.5,30]],t:1.5 },
+  V5: { qrs:[[10,100,'delta'],[-1,30]],  t:1.5 },
+  V6: { qrs:[[8,100,'delta'],[-0.6,30]], t:1.5 },
+ }) },
+ avblock1: { pr:280, leads: NORMAL_LEADS },
+ hyperk: { pr:190, pw:110, qrs:100, tOn:235, tp:300, te:365, leads: withLeads(NORMAL_LEADS, {
+  I : { p:0.3, qrs:[[-0.5,17],[6,45],[-1,38]],     t:3.5 },
+  II: { p:0.4, qrs:[[-0.5,17],[9,45],[-1.2,38]],   t:6.5 },
+  V1: { p:0.2, qrs:[[1.5,35],[-7,65]],  t:1.5 },
+  V2: { p:0.2, qrs:[[3,35],[-7,65]],    t:9 },
+  V3: { p:0.2, qrs:[[6,45],[-5,55]],    t:11 },
+  V4: { p:0.3, qrs:[[-0.5,14],[9,50],[-3,36]],     t:11 },
+  V5: { p:0.3, qrs:[[-0.8,20],[9,48],[-1.5,32]],   t:8 },
+  V6: { p:0.3, qrs:[[-0.8,20],[8,50],[-0.6,30]],   t:6 },
+ }) },
+ hypok: { pr:190, leads: withLeads(NORMAL_LEADS, {
+  I : { p:1.1, j:-0.2, st:-0.5, t:0.4, u:0.3 },
+  II: { p:1.9, j:-0.4, st:-0.8, t:0.6, u:0.9 },
+  V1: { t:0.2, u:0.5 },
+  V2: { j:-0.4, st:-0.8, t:0.6, u:2.0 },
+  V3: { j:-0.4, st:-0.9, t:0.7, u:2.2 },
+  V4: { j:-0.4, st:-0.9, t:0.6, u:1.3 },
+  V5: { j:-0.3, st:-0.8, t:0.5, u:0.8 },
+  V6: { j:-0.3, st:-0.6, t:0.4, u:0.5 },
+ }) },
+ mobitz1: { leads: NORMAL_LEADS },
+ mobitz2: { pr:180, qrs:135, tOn:210, tp:330, te:410, leads: RBBB_LEADS },
+ avblock: { qrs:145, ...WIDE, qrsLabel:'QRS', leads: LBBB_LEADS },
+ sinusarr: { leads: NORMAL_LEADS },
+ afib: { noP:true, leads: NORMAL_LEADS },
+ aflutter: { noP:true, leads: NORMAL_LEADS },
+ pvc: { leads: NORMAL_LEADS },
+ // Північно-західна вісь (I та aVF негативні, aVR позитивний), монофазний R у V1, rS у V6
+ vt: { noP:true, qrs:170, tOn:205, tp:285, te:365, qrsLabel:'VT', leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[1,25],[-7,145]],  j:0.6,  st:0.9,  t:2.5 },
+  II: { qrs:[[-9,170]],         j:0.8,  st:1.2,  t:3 },
+  V1: { qrs:[[10,170]],         j:-0.8, st:-1.2, t:-3 },
+  V2: { qrs:[[9,170]],          j:-0.8, st:-1.2, t:-3 },
+  V3: { qrs:[[6,80],[-5,90]],   j:0.2,  st:0.3,  t:1 },
+  V4: { qrs:[[4,60],[-8,110]],  j:0.6,  st:0.9,  t:2.5 },
+  V5: { qrs:[[3,50],[-9,120]],  j:0.8,  st:1.1,  t:3 },
+  V6: { qrs:[[2,45],[-9,125]],  j:0.8,  st:1.1,  t:3 },
+ }) },
+ vvi: { noP:true, qrs:160, ...WIDE, qrsLabel:'PACE_QRS', leads: RV_PACED_LEADS },
+ aai: { pr:180, pLabel:'PACE_P', leads: NORMAL_LEADS },
+ ddd: { pr:170, qrs:160, ...WIDE, pLabel:'PACE_P', qrsLabel:'PACE_QRS', leads: RV_PACED_LEADS },
+ // Бівентрикулярна стимуляція: вужчий QRS, R у V1, Q/QS в I
+ crt: { pr:130, qrs:125, tOn:205, tp:320, te:405, pLabel:'PACE_P', qrsLabel:'PACE_QRS', leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[-5,125]],         j:0.4,  st:0.5,  t:2 },
+  II: { qrs:[[3,75],[-1.5,50]], j:-0.2, st:-0.3, t:-0.8 },
+  V1: { qrs:[[6,125]],          j:-0.4, st:-0.6, t:-2 },
+  V2: { qrs:[[6,70],[-4,55]],   j:-0.3, st:-0.4, t:-1.5 },
+  V3: { qrs:[[4,50],[-6,75]],   j:0.4,  st:0.5,  t:2 },
+  V4: { qrs:[[3,45],[-6,80]],   j:0.4,  st:0.5,  t:2 },
+  V5: { qrs:[[2,40],[-6,85]],   j:0.4,  st:0.5,  t:2 },
+  V6: { qrs:[[1.5,35],[-5,90]], j:0.4,  st:0.5,  t:1.8 },
+ }) },
+ // Екстрасистола з ПШ: морфологія БЛНПГ, дискордантні ST-T
+ _pvc: { noP:true, qrs:150, ...WIDE, qrsLabel:'PVC', leads: withLeads(NORMAL_LEADS, {
+  I : { qrs:[[7,150]],          j:-0.7, st:-1,   t:-2 },
+  II: { qrs:[[13,150]],         j:-1.2, st:-1.7, t:-4 },
+  V1: { qrs:[[1,20],[-12,130]], j:1.2,  st:1.7,  t:4.5 },
+  V2: { qrs:[[1.5,20],[-15,130]],j:1.5, st:2.1,  t:5.5 },
+  V3: { qrs:[[2,25],[-12,125]], j:1.2,  st:1.6,  t:4 },
+  V4: { qrs:[[8,85],[-5,65]],   j:-0.2, st:-0.3, t:-1 },
+  V5: { qrs:[[13,150]],         j:-1.2, st:-1.7, t:-4 },
+  V6: { qrs:[[12,150]],         j:-1.2, st:-1.6, t:-4 },
+ }) },
+};
+const VENTRICULAR_ESCAPE_BPM = 35;
+const MOBITZ1_PR = [180, 260, 310]; // приріст PQ зменшується, тому R-R вкорочується
+
+function modelOf(mode) { return { ...TIMING, ...ECG_MODELS[mode] }; }
+
+// Монотонна кубічна інтерполяція: піки точно дорівнюють заданим амплітудам, без викидів
+function sampleCurve(pts, durMs) {
+ const n = pts.length, d = [], m = new Array(n).fill(0);
+ for (let i=0;i<n-1;i++) d.push((pts[i+1][1]-pts[i][1])/(pts[i+1][0]-pts[i][0]));
+ for (let i=1;i<n-1;i++) m[i] = d[i-1]*d[i]<=0 ? 0 : 2*d[i-1]*d[i]/(d[i-1]+d[i]);
+ const out = new Float32Array(Math.ceil(durMs/SAMPLE_MS)+1);
+ let k = 0;
+ for (let i=0;i<out.length;i++) {
+  const x = Math.min(i*SAMPLE_MS, pts[n-1][0]);
+  while (k<n-2 && x>pts[k+1][0]) k++;
+  const h = pts[k+1][0]-pts[k][0], s = (x-pts[k][0])/h;
+  out[i] = pts[k][1]*(1+2*s)*(1-s)*(1-s) + m[k]*h*s*(1-s)*(1-s)
+   + pts[k+1][1]*s*s*(3-2*s) + m[k+1]*h*s*s*(s-1);
+ }
+ return out;
+}
+
+function deriveLimbLeads(base) {
+ const { I, II } = base, map = f => I.map((v,i)=>f(v,II[i]));
+ return [ I, II, map((a,b)=>b-a), map((a,b)=>-(a+b)/2), map((a,b)=>a-b/2), map((a,b)=>b-a/2),
+  base.V1, base.V2, base.V3, base.V4, base.V5, base.V6 ];
+}
+
+function qrsPoints(comps, startY) {
+ const pts = [[0,startY]];
+ let c = 0;
+ comps.forEach(([a,w,shape],i) => {
+  if (shape==='notch') pts.push([c+w*0.3,a],[c+w*0.5,a*0.72],[c+w*0.7,a]);
+  else if (shape==='slur') pts.push([c+w*0.35,a],[c+w*0.65,a*0.8]);
+  else if (shape==='delta') pts.push([c+w*0.42,a*0.24],[c+w*0.7,a]);
+  else pts.push([c+w*0.5,a]);
+  c += w;
+  const next = comps[i+1];
+  if (next && next[0]*a<0) pts.push([c,0]);
+ });
+ return pts;
+}
+
+// Підписи зубців визначаються з уже обчисленої кривої кожного відведення
+function labelQrs(y, n) {
+ const segs = [];
+ let cur = null;
+ for (let i=0;i<=n;i++) {
+  const s = Math.abs(y[i])<0.25 ? 0 : Math.sign(y[i]);
+  if (s && cur && cur.s===s) { cur.to=i; if (Math.abs(y[i])>cur.peak) { cur.peak=Math.abs(y[i]); cur.at=i; } }
+  else if (s) { cur = { s, from:i, to:i, peak:Math.abs(y[i]), at:i }; segs.push(cur); }
+  else cur = null;
+ }
+ // Сегмент, що росте аж до точки J, - це вже зсув ST, а не зубець
+ const waves = segs.filter(g => g.at<n && g.peak>=0.4);
+ const anyR = waves.some(g=>g.s>0);
+ let seenR = false, seenS = false;
+ waves.forEach(g => {
+  if (g.s>0) { g.label = seenR && seenS ? 'R2' : 'R'; seenR = true; }
+  else if (!anyR) g.label = 'QS';
+  else if (!seenR) g.label = 'Q';
+  else { g.label = 'S'; seenS = true; }
+ });
+ return waves;
+}
+
+const waveCache = new Map();
+function cached(key, make) {
+ if (!waveCache.has(key)) { if (waveCache.size>400) waveCache.clear(); waveCache.set(key, make()); }
+ return waveCache.get(key);
+}
+
+// Шлуночковий комплекс QRS-ST-T(-U) у 12 відведеннях; k - частотна корекція ST-T
+function ventricularWave(mode, k) {
+ return cached(`V|${mode}|${k}`, () => {
+  const M = modelOf(mode), D = M.qrs, at = ms => D+(ms-D)*k;
+  const hasU = BASE_LEADS.some(l=>M.leads[l].u);
+  const dur = at(M.te) + (hasU ? 160*k : 0) + 20;
+  const base = {};
+  BASE_LEADS.forEach(l => {
+   const L = M.leads[l], j = L.j||0, st = L.st||0, te = at(L.te||M.te);
+   const pts = qrsPoints(L.qrs, M.noP ? 0 : (L.prd||0));
+   pts.push([D,j],[at(L.tOn||M.tOn),st],[at(L.tp||M.tp),L.t],[te,0]);
+   if (hasU) pts.push([te+10,0],[te+75*k,L.u||0],[te+150*k,0]);
+   pts.push([dur+10,0]);
+   base[l] = sampleCurve(pts, dur);
+  });
+  const y = deriveLimbLeads(base), n = Math.round(D/SAMPLE_MS);
+  const labels = y.map(curve => {
+   const waves = labelQrs(curve, n), out = new Array(curve.length);
+   for (let i=0;i<out.length;i++) {
+    const ms = i*SAMPLE_MS;
+    if (ms<=D) {
+     if (M.qrsLabel) out[i] = M.qrsLabel;
+     else if (M.delta && ms<M.delta) out[i] = 'DELTA';
+     else { const w = waves.find(g=>i<=g.to+1); out[i] = w ? w.label : (waves.length ? waves[waves.length-1].label : 'R'); }
+    } else if (ms<at(M.tOn)) out[i] = 'ST';
+    else if (ms<at(M.te)) out[i] = 'T';
+    else out[i] = hasU && ms<at(M.te)+150*k ? 'U' : 'TP';
+   }
+   return out;
+  });
+  return { dur, qrs:D, y, labels };
+ });
+}
+
+// Зубець P; у проведеному комплексі включає сегмент PQ аж до початку QRS
+function atrialWave(mode, pr) {
+ return cached(`P|${mode}|${pr}`, () => {
+  const M = modelOf(mode), pw = Math.min(M.pw, pr ? pr-8 : M.pw), dur = pr || pw+10, base = {};
+  BASE_LEADS.forEach(l => {
+   const L = M.leads[l], end = pr ? (L.prd||0) : 0;
+   const pts = Array.isArray(L.p)
+    ? [[0,0],[pw*0.28,L.p[0]],[pw*0.5,0],[pw*0.74,L.p[1]],[pw,end]]
+    : [[0,0],[pw*0.5,L.p],[pw,end]];
+   pts.push([dur+10,end]);
+   base[l] = sampleCurve(pts, dur);
+  });
+  const y = deriveLimbLeads(base), lab = M.pLabel||'P';
+  return { dur, y, labels: y.map(c=>Array.from(c,(_,i)=>i*SAMPLE_MS<=pw ? lab : 'PQ')) };
+ });
+}
+
+// Одна F-хвиля тріпотіння: інвертована "пилка" у II, III, aVF, позитивна у V1
+function flutterWave(period) {
+ return cached(`F|${period}`, () => {
+  const saw = a => [[0,0.2*a],[period*0.68,-a],[period*0.86,0.35*a],[period,0.2*a],[period+10,0.2*a]];
+  const up = a => [[0,0],[period*0.35,a],[period*0.7,0],[period+10,0]];
+  const base = { I:saw(0.15), II:saw(2), V1:up(1.3), V2:up(0.6), V3:up(0.3), V4:saw(0.3), V5:saw(0.4), V6:saw(0.4) };
+  Object.keys(base).forEach(l => base[l] = sampleCurve(base[l], period));
+  const y = deriveLimbLeads(base);
+  return { dur:period, y, labels: y.map(c=>new Array(c.length).fill('F')) };
+ });
+}
+
+const F_WAVE_AMP = [0.2,0.45,0.35,0.25,0.15,0.4,0.8,0.5,0.25,0.15,0.15,0.15];
+function fibrillation(leadIdx, ms) {
+ return F_WAVE_AMP[leadIdx]*(0.6*Math.sin(ms/23.5)+0.35*Math.sin(ms/16.7+1.3)+0.3*Math.sin(ms/31.1+0.7+leadIdx));
+}
+
+const round2 = v => Math.round(v*50)/50;
+function qtScale(rr) { return round2(Math.max(0.6, Math.min(1.25, Math.sqrt(rr/800)))); }
+function prAt(mode, rr) {
+ const f = Math.max(0.8, Math.min(1.05, Math.pow(rr/800, 0.25)));
+ return Math.round(modelOf(mode).pr*f/SAMPLE_MS)*SAMPLE_MS;
+}
+
+// Генератор ритму: видає передсердні й шлуночкові події в реальному часі.
+// Спільний для монітора і стрічки, тому обидва показують той самий ритм.
+function createRhythm(mode, getHr, seed) {
+ let s = seed || 12345, t = 120, n = 0, tVent = 420, readyTo = 0;
+ const rnd = () => { s = (s*1103515245+12345) & 0x7fffffff; return s/0x7fffffff; };
+ let events = [];
+ const add = (at, wave, extra) => events.push({ at, end: at+(wave?wave.dur:12), wave, ...extra });
+ const V = (at, rr, m) => add(at, ventricularWave(m||mode, qtScale(rr)), { v:true });
+ const P = (at, pr) => add(at, atrialWave(mode, pr), { p:true });
+ const spike = (at, label, color, h) => add(at, null, { spike:label, color, h });
+
+ function step() {
+  const rr = 60000/getHr(), pr = prAt(mode, rr);
+  switch (mode) {
+   case 'mobitz1': {
+    const f = Math.min(1, rr/800), i = n%4;
+    if (i<3) { const q = Math.round(MOBITZ1_PR[i]*f/2)*2; P(t,q); V(t+q,rr); } else P(t,0);
+    t += rr; break; }
+   case 'mobitz2':
+    if (n%4<3) { P(t,pr); V(t+pr,rr); } else P(t,0);
+    t += rr; break;
+   case 'avblock': {
+    P(t,0); t += rr;
+    while (tVent<t) { V(tVent,1100); tVent += 60000/VENTRICULAR_ESCAPE_BPM; }
+    break; }
+   case 'pvc':
+    P(t,pr); V(t+pr,rr); V(t+pr+rr*0.6, rr, '_pvc');
+    t += 2*rr; break; // повна компенсаторна пауза
+   case 'afib': V(t,rr); t += Math.max(300, rr*(0.6+0.8*rnd())); break;
+   case 'aflutter': {
+    const f = Math.round(rr/2);
+    add(t, flutterWave(f), { f:true }); add(t+f, flutterWave(f), { f:true });
+    V(t+f*0.55, rr); t += 2*f; break; }
+   case 'sinusarr': P(t,pr); V(t+pr,rr); t += rr*(1+0.18*Math.sin(2*Math.PI*t/4200)); break;
+   case 'vt': V(t,rr); t += rr; break;
+   case 'vvi': spike(t,'SPIKE_V','#1ab8ff',5); V(t+8,rr); t += rr; break;
+   case 'aai': spike(t,'SPIKE_A','#f0a500',4); P(t+8,pr); V(t+8+pr,rr); t += rr; break;
+   case 'ddd': spike(t,'SPIKE_A','#f0a500',4); P(t+8,pr); spike(t+pr,'SPIKE_V','#1ab8ff',5); V(t+8+pr,rr); t += rr; break;
+   case 'crt': spike(t,'SPIKE_A','#f0a500',4); P(t+8,pr); spike(t+pr-12,'SPIKE_V','#1ab8ff',5); spike(t+pr,'SPIKE_V','#22d97a',5); V(t+8+pr,rr); t += rr; break;
+   default: P(t,pr); V(t+pr,rr); t += rr;
+  }
+  n++;
+ }
+ return {
+  prepare(ms) {
+   if (ms<=readyTo) return;
+   while (t<ms+600) step();
+   readyTo = ms;
+  },
+  prune(ms) { if (events.length>120) events = events.filter(e=>e.end>ms-2500); },
+  at(ms, leadIdx) {
+   let y = mode==='afib' ? fibrillation(leadIdx, ms) : 0;
+   let qrs=null, p=null, stt=null, pq=null, f=null, spk=null;
+   for (const e of events) {
+    if (e.spike) { if (Math.abs(ms-e.at)<=12) spk = e.spike; continue; }
+    if (ms<e.at || ms>=e.end) continue;
+    const i = Math.min(e.wave.y[leadIdx].length-1, Math.floor((ms-e.at)/SAMPLE_MS));
+    y += e.wave.y[leadIdx][i];
+    const lab = e.wave.labels[leadIdx][i];
+    if (e.v) { if (ms-e.at<=e.wave.qrs) qrs = lab; else if (lab!=='TP') stt = lab; }
+    else if (e.p) { if (lab==='PQ') pq = lab; else p = lab; }
+    else f = lab;
+   }
+   return { y, label: spk||qrs||p||stt||pq||f||(mode==='afib'?'f':'TP') };
+  },
+  spikes(from, to) { return events.filter(e=>e.spike && e.at>=from && e.at<to); },
+  events: () => events,
+ };
+}
+
+// Межі кривої у відведенні (мм) - для вибору базової лінії та підсилення
+function leadRange(mode, leadIdx) {
+ const waves = [ventricularWave(mode,1)];
+ const M = modelOf(mode);
+ if (!M.noP) waves.push(atrialWave(mode,0));
+ if (mode==='pvc') waves.push(ventricularWave('_pvc',1));
+ let lo = 0, hi = 0;
+ waves.forEach(w => w.y[leadIdx].forEach(v => { if (v<lo) lo=v; if (v>hi) hi=v; }));
+ if (mode==='aflutter') { lo -= 2.2; hi += 1; }
+ if (mode==='afib') { lo -= 1; hi += 1; }
+ return [lo, hi];
+}
+// Якщо стандарт 10 мм/мВ не вміщується, переходимо на 5 мм/мВ - як на справжньому апараті
+function fitTrace(mode, leadIdx, height, pxPerMm, preferredBase, forcedGain) {
+ const [lo, hi] = leadRange(mode, leadIdx), pad = 5;
+ let gain = forcedGain || 1;
+ if (!forcedGain) while (gain>0.25 && (hi-lo)*pxPerMm*gain > height-2*pad) gain /= 2;
+ const min = pad+hi*pxPerMm*gain, max = height-pad+lo*pxPerMm*gain;
+ const base = min>max ? (min+max)/2 : Math.max(min, Math.min(max, preferredBase));
+ return { gain, base };
+}
+
+function intervalsOf(mode, hr) {
+ const M = modelOf(mode), rr = 60000/hr;
+ let pq = String(Math.round(prAt(mode, rr)/10)*10);
+ if (M.noP || mode==='avblock') pq = null;
+ if (mode==='mobitz1') { const f = Math.min(1, rr/800); pq = MOBITZ1_PR.map(p=>Math.round(p*f/10)*10).join('→'); }
+ return { pq, qrs: M.qrs };
+}
+// ENGINE:END
 
 // PREMIUM (freemium: більшість станів безкоштовно; преміум - спеціалізований пак
 // (5 рідкісних локалізацій STEMI/старого ІМ, Мобітц II, усі 4 кардіостимулятори) +
@@ -1314,458 +1646,53 @@ function attemptPurchase() {
 let currentMode = 'normal';
 let currentLead = 'II';
 let currentHR = 75;
-let globalTime = 0;
 let renderX = 0;
-const SPEED = 2.3;
+const PX_PER_MM = 10, MS_PER_PX = 4;
+const SWEEP_PX_PER_S = 138;
 const WIPE_W = 25;
-let prevY = baselineY;
+let prevY = null;
+let rhythm = null, monitorMs = 0, lastFrameTs = null, monitorGain = 1;
 let animationId;
 let isPaused = false;
 let isExamMode = false;
-let afibTimer = 0, afibDrawing = false, afibCx = 0;
+let resizedWhilePaused = false;
 
-// МАТЕМАТИКА 
-function bump(x, s, w, h, sk=1) {
- return (x>s && x<s+w) ? h*Math.sin(Math.PI*Math.pow((x-s)/w,sk)) : 0;
-}
-function sharp(x, s, w, h) {
- const half=w/2;
- if (x>=s && x<=s+half) return h*(x-s)/half;
- if (x>s+half && x<=s+w) return h*(1-(x-s-half)/half);
- return 0;
-}
-
-// БАЗОВИЙ КОМПЛЕКС 
-function getBaseComplex(mode, cx, lc) {
- const {p, qrs:q, t, st} = lc;
- let dy = 0;
-
- // pvc/afib/avblock мають власний таймінг і малюються окремо (drawMonitorFrame/stripGetDY) -
- // сюди вони ніколи не потрапляють, тому тут лишається тільки 'normal'
- if (mode === 'normal') {
- dy -= bump(cx,10,25,10*p);
- dy += sharp(cx,48,4,4*Math.abs(q));
- dy -= sharp(cx,52,8,80*q);
- dy += sharp(cx,60,6,12*Math.abs(q));
- if (st && cx>66 && cx<100) dy += st*bump(cx,66,34,1,0.5);
- dy -= bump(cx,90,45,20*t,0.8);
- } else if (mode==='lvh') {
- dy -= bump(cx,10,25,10*p);
- dy += sharp(cx,48,4,4*Math.abs(q));
- dy -= sharp(cx,52,12,130*q);
- dy += sharp(cx,64,10,40*Math.abs(q));
- if (st && cx>64 && cx<155) dy += st*bump(cx,64,91,1,0.5);
- dy += bump(cx,104,45,25*t,1.2);
- } else if (mode==='pe') {
- dy -= bump(cx,5,20,15*p);
- dy += sharp(cx,38,4,4*Math.abs(q));
- dy -= sharp(cx,42,8,40*q);
- dy += sharp(cx,50,12,45*Math.abs(q));
- if (st && cx>62 && cx<90) dy += st*bump(cx,62,28,1,0.5);
- dy -= bump(cx,75,40,15*t,1);
- } else if (mode==='stemi_inf' || mode==='stemi_lat' || mode==='stemi_rv') {
- // Нижній та бічний STEMI - монофазна крива ST
- dy -= bump(cx,10,25,10*p);
- dy += sharp(cx,46,6,15*Math.abs(q));
- dy -= sharp(cx,52,10,60*q);
- if (cx>57 && cx<125) dy -= bump(cx,52,73,(50-st)*Math.sign(q||1),0.6);
- } else if (mode==='stemi_ant') {
- // Передній STEMI - QS-комплекс + виражена елевація
- dy -= bump(cx,10,25,10*p);
- if (lc.qs) {
-  // QS-патерн лише у відведеннях з явним прапорцем (V1-V3), не за знаком qrs -
-  // інакше сюди потрапляв би й фізіологічно від'ємний aVR
-  dy -= sharp(cx,46,20,90*q);
-  if (cx>60 && cx<130) dy -= bump(cx,52,78,(50-st)*Math.sign(q||1),0.55);
- } else {
-  dy += sharp(cx,46,6,15*Math.abs(q));
-  dy -= sharp(cx,52,10,60*q);
-  if (st && cx>60 && cx<120) dy += st*bump(cx,60,60,1,0.5);
- }
- } else if (mode==='stemi_post' || mode==='infarct_post') {
- // Задній STEMI - у V1-V3 домінантний R + горизонтальна депресія ST (дзеркало)
- // st > 0 означає депресію (вже закодовано у LC)
- dy -= bump(cx,10,25,10*p);
- if (lc.post) {
-  // Домінантний R лише у відведеннях з явним прапорцем (V1-V3), не за порогом
-  // амплітуди qrs - інакше сюди потрапляли б і "нормальні" II/aVF/V5 (qrs≈0.9)
-  dy -= sharp(cx,48,4,4*Math.abs(q));
-  dy += sharp(cx,52,8,75*q); // позитивний "R" домінантний
-  dy -= sharp(cx,60,5,10*Math.abs(q));
-  if (cx>66 && cx<100) dy += st; // горизонтальна депресія ST
-  dy -= bump(cx,92,40,20*t,0.85); // позитивний T
- } else {
-  dy += sharp(cx,48,4,4*Math.abs(q));
-  dy -= sharp(cx,52,8,80*q);
-  dy += sharp(cx,60,6,12*Math.abs(q));
-  dy -= bump(cx,90,45,20*t,0.8);
- }
- } else if (mode==='nstemi' || mode==='valve_calc') {
- dy -= bump(cx,10,25,10*p);
- dy += sharp(cx,48,4,4*Math.abs(q));
- dy -= sharp(cx,52,10,70*q);
- dy += sharp(cx,62,6,20*Math.abs(q));
- if (cx>68 && cx<95) dy += st;
- dy -= bump(cx,95,40,30*t,1);
- } else if (mode==='infarct' || mode==='infarct_ant' || mode==='infarct_lat') {
- dy -= bump(cx,10,25,10*p);
- dy += sharp(cx,45,16,45*q);
- dy -= sharp(cx,61,8,25*q);
- dy -= bump(cx,95,40,15*t,0.8);
- } else if (mode==='lbbb' || mode==='rbbb') {
- // Той самий формат "два горби в один бік" - у БЛНПГ горби додатні в лівих
- // відведеннях (за рахунок qrs>0 у LC), у БПНПГ - додатні у V1-V2 (qrs>0 там),
- // а зліва (I/aVL/V5-V6) qrs<0 у LC.rbbb, тому ті самі горби йдуть у інший бік
- dy -= bump(cx,10,25,10*p);
- dy -= sharp(cx,45,15,60*q);
- dy -= sharp(cx,58,15,70*q);
- if (st && cx>63 && cx<155) dy += st*bump(cx,63,92,1,0.5);
- dy += bump(cx,110,50,25*t,1.2);
- } else if (mode==='avblock1') {
- // АВ-блокада I ст.: морфологія QRS-T нормальна, лише подовжений PQ -
- // P зсунуто раніше відносно QRS (не власна LC, використовує LC.normal)
- dy -= bump(cx,0,20,10*p);
- dy += sharp(cx,48,4,4*Math.abs(q));
- dy -= sharp(cx,52,8,80*q);
- dy += sharp(cx,60,6,12*Math.abs(q));
- if (st && cx>66 && cx<100) dy += st*bump(cx,66,34,1,0.5);
- dy -= bump(cx,90,45,20*t,0.8);
- } else if (mode==='hypok') {
- dy -= bump(cx,10,25,10*p);
- dy += sharp(cx,48,4,4*Math.abs(q));
- dy -= sharp(cx,52,8,80*q);
- dy += sharp(cx,60,6,12*Math.abs(q));
- if (st && cx>66 && cx<95) dy += st*bump(cx,66,29,1,0.5);
- dy -= bump(cx,88,24,13*t,0.9); // сплощений T - помітно менша амплітуда, ніж зазвичай (normal: 20*t)
- dy -= bump(cx,122,16,5*Math.sign(t||1),0.9); // окрема, менша U-хвиля - чіткий проміжок від T
- } else if (mode==='hyperk') {
- dy -= bump(cx,10,25,3*p);
- dy += sharp(cx,48,4,4*Math.abs(q));
- dy -= sharp(cx,52,8,80*q);
- dy += sharp(cx,60,6,12*Math.abs(q));
- dy -= sharp(cx,85,30,65*t);
- } else if (mode==='wpw') {
- // WPW: короткий PQ + дельта-хвиля (повільний похилий початок QRS), розширений QRS
- dy -= bump(cx,10,20,10*p);
- dy += sharp(cx,32,12,16*Math.abs(q)); // дельта-хвиля - похилий підйом перед основним R
- dy -= sharp(cx,44,10,72*q); // основний QRS
- dy += sharp(cx,54,10,18*Math.abs(q));
- dy -= bump(cx,88,40,18*t,0.85);
- } else if (mode==='pericarditis') {
- // Перикардит: дифузна ввігнута (не опукла, як STEMI) елевація ST майже скрізь
- dy -= bump(cx,10,25,10*p);
- dy += sharp(cx,48,4,4*Math.abs(q));
- dy -= sharp(cx,52,8,70*q);
- dy += sharp(cx,60,6,12*Math.abs(q));
- if (cx>64 && cx<112) dy -= st*bump(cx,64,48,1,1.3);
- dy -= bump(cx,102,35,18*t,0.9);
- }
- return dy;
-}
-
-function getLc() { return (LC[currentMode]||LC.normal)[LEAD_IDX[currentLead]]; }
-
-function getStdLabel(lx) {
- if (lx>=8 && lx<36) return 'P';
- if (lx>=36 && lx<48) return 'PQ';
- if (lx>=48 && lx<52) return 'Q';
- if (lx>=52 && lx<58) return 'R';
- if (lx>=58 && lx<66) return 'S';
- if (lx>=66 && lx<85) return 'ST';
- if (lx>=85 && lx<140) return 'T';
- return 'TP';
-}
-function getAfibLabel(cx) {
- if (cx>=8 && cx<12) return 'Q';
- if (cx>=12 && cx<18) return 'R';
- if (cx>=18 && cx<26) return 'S';
- if (cx>=26 && cx<40) return 'ST';
- if (cx>=40 && cx<75) return 'T';
- return 'f';
-}
-
-// ФУНКЦІЇ КАРДІОСТИМУЛЯТОРА 
-// Малює вертикальний спайк (артефакт) і повертає deflection Y
-function drawPaceSpike(rx, color) {
- const sh = 55; // висота спайку у пікселях
+// ГОЛОВНИЙ ЦИКЛ
+function drawPaceSpike(rx, color, mm) {
  ctx.save();
- ctx.strokeStyle = color || '#1ab8ff';
- ctx.lineWidth = 1.5;
- ctx.beginPath();
- ctx.moveTo(rx, baselineY + sh/2);
- ctx.lineTo(rx, baselineY - sh/2);
- ctx.stroke();
+ ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+ ctx.beginPath(); ctx.moveTo(rx, baselineY); ctx.lineTo(rx, baselineY-mm*PX_PER_MM); ctx.stroke();
  ctx.restore();
 }
 
-// Стимульований QRS - широкий, як БЛНПГ, але з підкресленим початком
-function pacedQRS(cx, lc, width) {
- // width: 1.0 = стандартний (VVI/DDD), 0.8 = вужчий (CRT)
- const w = width || 1.0;
- let dy = 0;
- // Широкий двохфазний комплекс з верхівки ПШ
- dy -= sharp(cx, 0, Math.round(20*w), 70*lc.qrs);
- dy -= sharp(cx, Math.round(20*w), Math.round(20*w), 65*lc.qrs);
- dy -= bump(cx, Math.round(40*w), Math.round(55*w), 22*lc.t, 1.1);
- return dy;
-}
-
-// Стимульована P-хвиля (трохи менша за синусову)
-function pacedP(cx, lc) {
- return -bump(cx, 2, 20, 8*lc.p);
-}
-
-// ГОЛОВНИЙ ЦИКЛ 
-function drawMonitorFrame() {
- ctx.clearRect(renderX, 0, WIPE_W, canvas.height);
- let y=baselineY, label='TP';
- const cycle=15000/currentHR, cx=globalTime%cycle, lc=getLc();
-
- if (['normal','lvh','pe','stemi_inf','stemi_ant','stemi_lat','stemi_post','stemi_rv','nstemi','valve_calc','infarct','infarct_ant','infarct_lat','infarct_post','lbbb','rbbb','avblock1','hypok','hyperk','wpw','pericarditis'].includes(currentMode)) {
- const lx = cycle<140 ? cx*(140/cycle) : cx;
- y += getBaseComplex(currentMode, lx, lc);
- label = getStdLabel(lx);
- } else if (currentMode==='pvc') {
- // pvcCycle має вмістити і нормальні удари (cycle*0.85), і весь розширений
- // ектопічний комплекс (до 150px) - інакше при високому ЧСС комплекс обрізається
- // й крива стрибає посеред T-хвилі на наступний цикл
- const pvcCycle = Math.max(cycle * 1.9, cycle * 0.85 + 170);
- const px = globalTime % pvcCycle;
- if (px < cycle * 0.85) {
- const lx = cycle < 140 ? (px / (cycle * 0.85)) * 140 : px;
- y += getBaseComplex('normal', lx, lc); label = getStdLabel(lx);
- } else if (px < cycle * 0.85 + 150) {
- const wx = px - cycle * 0.85;
- y -= sharp(wx,0,25,110*lc.qrs);
- y += sharp(wx,25,30,40*Math.abs(lc.qrs));
- y += bump(wx,70,70,35*lc.t,1.2);
- label = 'PVC';
- } else { label = 'TP'; }
- } else if (currentMode==='vt') {
- const vtCx = globalTime % cycle;
- const sg = Math.sign(lc.qrs || 1);
- const QRS_W = cycle * 0.38, ST_W = cycle * 0.18;
- const T_W = cycle * 0.22, T_OFF = QRS_W + ST_W;
- if (vtCx < QRS_W) {
- const q = vtCx / QRS_W;
- const notch = Math.sin(q * Math.PI * 2.5) * 8 * Math.abs(lc.qrs);
- y -= Math.sin(Math.PI * Math.pow(q, 0.6)) * 85 * lc.qrs + notch * sg;
- } else if (vtCx < QRS_W + ST_W) {
- y += 18 * lc.qrs * (1 - (vtCx - QRS_W) / ST_W);
- } else if (vtCx < T_OFF + T_W) {
- y += bump(vtCx - T_OFF, 0, T_W, 22 * lc.qrs, 0.9);
+// Крок залежить від реального часу кадру, а не від частоти екрана (60/120 Гц однаково)
+function drawMonitorFrame(ts) {
+ const dt = lastFrameTs===null || ts===undefined ? 0 : Math.min(50, ts-lastFrameTs);
+ lastFrameTs = ts===undefined ? null : ts;
+ const px = dt*SWEEP_PX_PER_S/1000;
+ if (px>0) {
+  const leadIdx = LEAD_IDX[currentLead], fromMs = monitorMs, fromX = renderX;
+  ctx.clearRect(renderX+1.5, 0, px+WIPE_W, canvas.height);
+  rhythm.prepare(monitorMs+px*MS_PER_PX);
+  rhythm.prune(monitorMs);
+  ctx.beginPath();
+  ctx.strokeStyle='#0a2342'; ctx.lineWidth=2.2; ctx.lineJoin='round';
+  if (prevY!==null) ctx.moveTo(renderX, prevY);
+  const steps = Math.ceil(px/0.75);
+  for (let i=1;i<=steps;i++) {
+   const x = fromX+px*i/steps, p = rhythm.at(fromMs+(x-fromX)*MS_PER_PX, leadIdx);
+   const y = Math.max(2, Math.min(canvas.height-2, baselineY-p.y*PX_PER_MM*monitorGain));
+   if (prevY===null) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+   for (let h=Math.floor(x-1); h<=Math.ceil(x); h++) if (h>=0 && h<canvas.width) hitMap[h]={label:p.label,y};
+   prevY = y;
+  }
+  ctx.stroke();
+  monitorMs += px*MS_PER_PX;
+  rhythm.spikes(fromMs, monitorMs).forEach(s=>drawPaceSpike(fromX+(s.at-fromMs)/MS_PER_PX, s.color, s.h));
+  renderX += px;
+  // hitMap не зануляємо: праворуч ще видно попередній прохід, і підказки мають йому відповідати
+  if (renderX>=canvas.width) { renderX=0; prevY=null; }
  }
- label='VT';
- } else if (currentMode==='aflutter') {
- // Тріпотіння передсердь: неперервні пилкоподібні F-хвилі (~300/хв),
- // АВ-проведення 2:1 - flutterCycle = cycle/2, тому повзунок ЧСС керує саме
- // шлуночковою частотою (як і має бути клінічно)
- const flutterCycle = cycle / 2;
- const fp = (globalTime % flutterCycle) / flutterCycle;
- const saw = fp < 0.4 ? fp/0.4 : -(1-(fp-0.4)/0.6)*0.5;
- y -= saw * 14 * Math.abs(lc.qrs || 0.6);
- const qPos = flutterCycle + flutterCycle*0.25;
- if (cx > qPos-4 && cx < qPos+55) {
- const qx = cx - qPos;
- y += sharp(qx,0,4,4*Math.abs(lc.qrs));
- y -= sharp(qx,4,8,75*lc.qrs);
- y += sharp(qx,12,6,10*Math.abs(lc.qrs));
- y -= bump(qx,26,32,16*lc.t,0.85);
- label = qx<12 ? 'R' : qx<18 ? 'S' : 'T';
- } else { label = 'f'; }
- } else if (currentMode==='afib') {
- const fRate = 4.5;
- y+=(3*Math.sin(globalTime/fRate)+1.5*Math.sin(globalTime/fRate*1.7+0.8)+0.8*Math.sin(globalTime/fRate*2.3+1.4))*Math.abs(lc.qrs)*0.6;
- if (afibTimer<=0 && !afibDrawing) { afibDrawing=true; afibCx=0; }
- if (afibDrawing) {
- y+=sharp(afibCx,8,4,4*Math.abs(lc.qrs));
- y-=sharp(afibCx,12,8,80*lc.qrs);
- y+=sharp(afibCx,20,6,12*Math.abs(lc.qrs));
- y-=bump(afibCx,40,35,15*lc.t,0.8);
- label=getAfibLabel(afibCx);
- afibCx+=SPEED;
- if (afibCx>80) { afibDrawing=false; afibTimer=cycle*(0.6+Math.random()*0.8); }
- } else { afibTimer-=SPEED; label='f'; }
- } else if (currentMode==='avblock') {
- let pcx=globalTime%cycle; if (cycle<40) pcx*=(40/cycle);
- y-=bump(pcx,10,25,12*lc.p);
- const qc=15000/35, qcx=globalTime%qc;
- y-=sharp(qcx,40,20,60*lc.qrs);
- y+=sharp(qcx,60,20,40*Math.abs(lc.qrs));
- y+=bump(qcx,100,70,25*lc.t,1.2);
- if (qcx>=35 && qcx<48) label='Q';
- else if (qcx>=48 && qcx<65) label='R';
- else if (qcx>=65 && qcx<85) label='S';
- else if (qcx>=85 && qcx<170) label='T';
- else if (pcx>=5 && pcx<40) label='P';
- else label='TP';
-
- } else if (currentMode==='mobitz1') {
- // Мобітц I (Венкебах): прогресивне подовження PQ у групі 4:3, потім випадання QRS
- const groupLen = 4, groupPeriod = cycle*groupLen;
- const gt = globalTime % groupPeriod;
- const beatIdx = Math.floor(gt / cycle);
- const pcx = gt % cycle;
- const plx = cycle<140 ? pcx*(140/cycle) : pcx;
- y -= bump(plx,10,25,10*lc.p);
- label = (plx>=5 && plx<40) ? 'P' : 'TP';
- if (beatIdx < 3) {
- const prDelays = [cycle*0.20, cycle*0.32, cycle*0.46];
- const qOff = pcx - prDelays[beatIdx];
- if (qOff>=0 && qOff<cycle*0.5) {
- y += sharp(qOff,0,4,4*Math.abs(lc.qrs));
- y -= sharp(qOff,4,8,80*lc.qrs);
- y += sharp(qOff,12,6,12*Math.abs(lc.qrs));
- y -= bump(qOff,30,45,20*lc.t,0.8);
- label = qOff<12 ? 'R' : qOff<18 ? 'S' : 'T';
- }
- }
-
- } else if (currentMode==='mobitz2') {
- // Мобітц II: фіксований (нормальний) PQ, регулярне випадання QRS 2:1
- const groupLen = 2, groupPeriod = cycle*groupLen;
- const gt = globalTime % groupPeriod;
- const beatIdx = Math.floor(gt / cycle);
- const pcx = gt % cycle;
- const plx = cycle<140 ? pcx*(140/cycle) : pcx;
- y -= bump(plx,10,25,10*lc.p);
- label = (plx>=5 && plx<40) ? 'P' : 'TP';
- if (beatIdx === 0) {
- const qOff = pcx - cycle*0.26;
- if (qOff>=0 && qOff<cycle*0.5) {
- y += sharp(qOff,0,4,4*Math.abs(lc.qrs));
- y -= sharp(qOff,4,10,70*lc.qrs);
- y += sharp(qOff,14,8,15*Math.abs(lc.qrs));
- y -= bump(qOff,35,45,20*lc.t,0.8);
- label = qOff<14 ? 'R' : qOff<22 ? 'S' : 'T';
- }
- }
-
- } else if (currentMode==='sinusarr') {
- // Синусова (дихальна) аритмія: морфологія норми, але RR коливається з диханням
- const respPeriod = 4600, variation = 0.22;
- const modCycle = cycle * (1 + variation*Math.sin(2*Math.PI*globalTime/respPeriod));
- const scx = globalTime % modCycle;
- const lx = modCycle<140 ? scx*(140/modCycle) : scx;
- y += getBaseComplex('normal', lx, lc);
- label = getStdLabel(lx);
-
- // РЕЖИМИ КАРДІОСТИМУЛЯТОРІВ 
- } else if (currentMode==='vvi') {
- // VVI: тільки шлуночковий спайк + широкий QRS, без P
- const SPIKE_DUR = 3;
- const QRS_START = SPIKE_DUR + 2;
- const QRS_LEN = 95;
- if (cx < SPIKE_DUR) {
- drawPaceSpike(renderX, '#1ab8ff');
- label = 'SPIKE_V';
- } else if (cx >= QRS_START && cx < QRS_START + QRS_LEN) {
- y += pacedQRS(cx - QRS_START, lc, 1.0);
- label = 'PACE_QRS';
- } else {
- label = 'TP';
- }
-
- } else if (currentMode==='aai') {
- // AAI: передсердний спайк + P-хвиля + нормальний вузький QRS
- const SPIKE_DUR = 3;
- const P_START = SPIKE_DUR + 1;
- const P_LEN = 20;
- const PQ_GAP = 30;
- const QRS_START = P_START + P_LEN + PQ_GAP;
- const QRS_LEN = 55;
- if (cx < SPIKE_DUR) {
- drawPaceSpike(renderX, '#f0a500');
- label = 'SPIKE_A';
- } else if (cx >= P_START && cx < P_START + P_LEN) {
- y += pacedP(cx - P_START, lc);
- label = 'PACE_P';
- } else if (cx >= P_START + P_LEN && cx < QRS_START) {
- label = 'PQ';
- } else if (cx >= QRS_START && cx < QRS_START + QRS_LEN) {
- const qx = cx - QRS_START;
- y += sharp(qx, 0, 4, 4*Math.abs(lc.qrs));
- y -= sharp(qx, 0, 12, 75*lc.qrs);
- y -= bump(qx, 15, 38, 18*lc.t, 0.85);
- label = qx < 20 ? 'PACE_QRS' : 'T';
- } else {
- label = 'TP';
- }
-
- } else if (currentMode==='ddd') {
- // DDD: передсердний спайк + P + АВ-затримка + шлуночковий спайк + широкий QRS
- const SPIKE_A_DUR = 3;
- const P_START = SPIKE_A_DUR + 1;
- const P_LEN = 20;
- const AV_DELAY = 32;
- const SPIKE_V_POS = P_START + P_LEN + AV_DELAY;
- const QRS_START = SPIKE_V_POS + 4;
- const QRS_LEN = 95;
- if (cx < SPIKE_A_DUR) {
- drawPaceSpike(renderX, '#f0a500');
- label = 'SPIKE_A';
- } else if (cx >= P_START && cx < P_START + P_LEN) {
- y += pacedP(cx - P_START, lc);
- label = 'PACE_P';
- } else if (cx >= P_START + P_LEN && cx < SPIKE_V_POS) {
- label = 'PQ';
- } else if (cx >= SPIKE_V_POS && cx < SPIKE_V_POS + 3) {
- drawPaceSpike(renderX, '#1ab8ff');
- label = 'SPIKE_V';
- } else if (cx >= QRS_START && cx < QRS_START + QRS_LEN) {
- y += pacedQRS(cx - QRS_START, lc, 1.0);
- label = 'PACE_QRS';
- } else {
- label = 'TP';
- }
-
- } else if (currentMode==='crt') {
- // CRT: передсердний спайк + P + бівентрикулярний (подвійний) спайк + вужчий QRS
- const SPIKE_A_DUR = 3;
- const P_START = SPIKE_A_DUR + 1;
- const P_LEN = 20;
- const AV_DELAY = 28;
- const SPIKE_BV_POS = P_START + P_LEN + AV_DELAY;
- const QRS_START = SPIKE_BV_POS + 4;
- const QRS_LEN = 72;
- if (cx < SPIKE_A_DUR) {
- drawPaceSpike(renderX, '#f0a500');
- label = 'SPIKE_A';
- } else if (cx >= P_START && cx < P_START + P_LEN) {
- y += pacedP(cx - P_START, lc);
- label = 'PACE_P';
- } else if (cx >= P_START + P_LEN && cx < SPIKE_BV_POS) {
- label = 'PQ';
- } else if (cx >= SPIKE_BV_POS && cx < SPIKE_BV_POS + 3) {
- drawPaceSpike(renderX - 3, '#1ab8ff');
- drawPaceSpike(renderX + 3, '#22d97a');
- label = 'SPIKE_V';
- } else if (cx >= QRS_START && cx < QRS_START + QRS_LEN) {
- y += pacedQRS(cx - QRS_START, lc, 0.78);
- label = 'PACE_QRS';
- } else {
- label = 'TP';
- }
- }
-
- y=Math.max(4,Math.min(canvas.height-4,y));
-
- const x0=Math.floor(renderX-SPEED-1), x1=Math.ceil(renderX+1);
- for (let i=x0;i<=x1;i++) if (i>=0&&i<canvas.width) hitMap[i]={label,y};
-
- ctx.beginPath();
- ctx.strokeStyle='#0a2342'; ctx.lineWidth=2.2; ctx.lineJoin='round';
- if (renderX<SPEED) ctx.moveTo(renderX,y);
- else { ctx.moveTo(renderX-SPEED,prevY); ctx.lineTo(renderX,y); }
- ctx.stroke();
-
- prevY=y; globalTime+=SPEED; renderX+=SPEED;
- // Не занулюємо hitMap тут: на екрані досі видно попередній прохід стрічки
- // (очищується лише вузька смуга WIPE_W попереду renderX), тому масив із
- // підказками мусить лишатись синхронним з тим, що намальовано - інакше
- // права частина стрічки після обгортання виглядає як крива, але клік по
- // ній нічого не знаходить, доки новий прохід її не перезапише
- if (renderX>=canvas.width) { renderX=0; }
  animationId=requestAnimationFrame(drawMonitorFrame);
 }
 
@@ -1777,7 +1704,6 @@ function setLead(lead, btn) {
  currentLead=lead;
  document.querySelectorAll('.lead-btn').forEach(b=>b.classList.remove('active'));
  btn.classList.add('active');
- document.getElementById('leadSubtitle').textContent=t().leadSubtitle(lead);
  document.getElementById('canvasLeadName').textContent=t().canvasLead(lead);
  resetMonitor();
  transitionOverlay.classList.remove('active');
@@ -1827,7 +1753,7 @@ function updateHR(val) { currentHR=parseInt(val); document.getElementById('hrDis
 let quizScore = { correct: 0, total: 0 };
 let quizAnswered = false;
 
-// Безкоштовно - іспит лише по безкоштовних станах; преміум відкриває повний банк (усі 25+)
+// Безкоштовно - іспит лише по безкоштовних станах; преміум відкриває повний банк
 function examModePool() {
  const all = Object.keys(ecgData[currentLang]);
  return isEffectivelyPremium() ? all : all.filter(m => FREE_MODES.has(m));
@@ -1844,6 +1770,7 @@ function startExamMode() {
  document.getElementById('hrSlider').value = ecgData[currentLang][currentMode].hr;
  updateHR(ecgData[currentLang][currentMode].hr);
  document.getElementById('instructionBlock').style.display = 'none';
+ canvas.setAttribute('aria-label', t().quizTitle);
  resetMonitor();
  if (isPaused) togglePause();
  renderQuizPanel();
@@ -1920,10 +1847,11 @@ function submitQuizAnswer(chosen, correct) {
  const d = ecgData[currentLang][correct];
  if (isCorrect) {
  feedback.className = 'quiz-feedback correct';
- feedback.innerHTML = L.quizCorrect(d.title, d.text.split('.')[0]);
+ feedback.innerHTML = L.quizCorrect(d.title, d.text);
  } else {
  feedback.className = 'quiz-feedback wrong';
- feedback.innerHTML = L.quizWrong(d.title, d.text.split('.')[0]);
+ const c = ecgData[currentLang][chosen];
+ feedback.innerHTML = L.quizWrong(d.title, d.text)+L.quizChosen(c.title, c.text);
  }
 
  document.getElementById('descTitle').innerHTML =
@@ -1962,15 +1890,26 @@ function togglePause() {
  uiCanvas.style.cursor='default';
  if (!isExamMode) { const dt=document.getElementById('descText'); if(dt) dt.innerHTML=ecgData[currentLang][currentMode].text; }
  if (isCaliperActive) toggleCaliper();
+ if (resizedWhilePaused) resetMonitor(); else lastFrameTs=null;
  drawMonitorFrame();
  }
+}
+
+// Масштаб підпису: 5 мм/мВ, якщо високі комплекси не вміщуються у стандартні 10 мм/мВ
+function updateScaleLabels() {
+ const L=t();
+ document.getElementById('leadSubtitle').textContent=L.leadSubtitle(currentLead, 10*monitorGain);
+ document.querySelector('.canvas-scale-info').textContent=L.scale(10*monitorGain);
 }
 
 // RESET 
 function resetMonitor() {
  ctx.clearRect(0,0,canvas.width,canvas.height);
- globalTime=0; renderX=0; prevY=baselineY;
- afibTimer=0; afibDrawing=false;
+ renderX=0; prevY=null; monitorMs=0; lastFrameTs=null; resizedWhilePaused=false;
+ rhythm=createRhythm(currentMode, ()=>currentHR, Date.now()%100000);
+ const fit=fitTrace(currentMode, LEAD_IDX[currentLead], canvas.height, PX_PER_MM, canvas.height/2+10);
+ baselineY=fit.base; monitorGain=fit.gain;
+ updateScaleLabels();
  hitMap=new Array(canvas.width);
  if (!isExamMode) { const dt=document.getElementById('descText'); if(dt) dt.innerHTML=ecgData[currentLang][currentMode].text; }
 }
@@ -2043,20 +1982,22 @@ function drawCaliper() {
  [cPt1,cPt2].forEach(p=>{ uiCtx.beginPath(); uiCtx.arc(p.x,p.y,4,0,Math.PI*2); uiCtx.fill(); });
 
  const dx=Math.abs(cPt2.x-cPt1.x), dy=Math.abs(cPt2.y-cPt1.y);
- const ms=Math.round((dx/10)*40), mV=((dy/10)*0.1).toFixed(2);
+ const ms=Math.round(dx*MS_PER_PX), mV=(dy/PX_PER_MM*0.1/monitorGain).toFixed(2);
  const L=t();
- const comment=ms<=0?'':ms<100?L.caliperNorm:ms<120?L.caliperBorder:L.caliperProlonged;
+ const rate=ms>=300?L.caliperRate(Math.round(60000/ms)):'';
 
  let bx=cPt2.x+15, by=cPt2.y+15;
- const bw=170, bh=58;
+ const bw=190, bh=72;
  if (bx+bw>uiCanvas.width) bx=cPt2.x-bw-10;
  if (by+bh>uiCanvas.height) by=cPt2.y-bh-10;
 
  uiCtx.fillStyle='rgba(0,0,0,0.88)'; uiCtx.fillRect(bx,by,bw,bh);
  uiCtx.strokeStyle='#ffc107'; uiCtx.lineWidth=1; uiCtx.strokeRect(bx,by,bw,bh);
  uiCtx.fillStyle='#fff'; uiCtx.font='13px Helvetica,sans-serif';
- uiCtx.fillText(L.caliperMs(ms,comment), bx+8, by+22);
- uiCtx.fillText(L.caliperMv(mV), bx+8, by+44);
+ uiCtx.fillText(L.caliperMs(ms,rate), bx+8, by+20);
+ uiCtx.fillText(L.caliperMv(mV), bx+8, by+40);
+ uiCtx.fillStyle='#adb5bd'; uiCtx.font='11px Helvetica,sans-serif';
+ uiCtx.fillText(L.caliperRef, bx+8, by+60);
 }
 
 // МОБІЛЬНИЙ АКОРДЕОН: на вузьких екранах згортаємо всі групи, крім першої,
@@ -2070,6 +2011,7 @@ function drawCaliper() {
 
 // СТАРТ (applyLang() усередині сама викликає refreshLockUI())
 applyLang();
+resetMonitor();
 drawMonitorFrame();
 
 // PWA: реєстрація Service Worker 
@@ -2083,168 +2025,34 @@ if ('serviceWorker' in navigator) {
 // 
 // СТРІЧКА 12 ВІДВЕДЕНЬ
 // 
-const STRIP_LEADS = ['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'];
+const STRIP_LEADS = LEAD_NAMES;
 
-// Генерує Y-зміщення для стрічки через getBaseComplex (ідентична морфологія з монітором)
-function stripGetDY(mode, cx, lc, cycleLen) {
- const lx = cycleLen < 140 ? cx * (140 / cycleLen) : cx;
- if (['normal','lvh','pe','stemi_inf','stemi_ant','stemi_lat','stemi_post','stemi_rv','nstemi','valve_calc','infarct','infarct_ant','infarct_lat','infarct_post','lbbb','rbbb','avblock1','hypok','hyperk','wpw','pericarditis'].includes(mode)) {
- return getBaseComplex(mode, lx, lc);
+// Малює одну комірку у справжньому масштабі: 1 мм сітки = 40 мс = 0.1 мВ (або 0.2 мВ при 5 мм/мВ)
+function drawStripCell(cv, leadIdx, gen, mm, gain) {
+ const W = cv.offsetWidth, H = cv.offsetHeight;
+ if (!W || !H) return;
+ const dpr = Math.max(2, window.devicePixelRatio||1), c = cv.getContext('2d');
+ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+ c.scale(dpr, dpr);
+ c.lineWidth = 0.5;
+ for (const axis of ['x','y']) {
+  const len = axis==='x' ? W : H;
+  for (let i=0;i*mm<=len;i++) {
+   c.strokeStyle = i%5===0 ? 'rgba(220,53,69,0.42)' : 'rgba(220,53,69,0.15)';
+   c.beginPath();
+   if (axis==='x') { c.moveTo(i*mm,0); c.lineTo(i*mm,H); } else { c.moveTo(0,i*mm); c.lineTo(W,i*mm); }
+   c.stroke();
+  }
  }
- if (mode === 'pvc') {
- const pvcCycle = cycleLen * 3;
- const px3 = cx % pvcCycle;
- if (px3 < cycleLen) { const plx = cycleLen<140?px3*(140/cycleLen):px3; return getBaseComplex('normal',plx,lc); }
- const ps = cycleLen * 1.3;
- if (px3>ps && px3<ps+150) { const wx=px3-ps; let dy=0; dy-=sharp(wx,0,25,110*lc.qrs); dy+=sharp(wx,25,30,40*Math.abs(lc.qrs)); dy+=bump(wx,70,70,35*lc.t,1.2); return dy; }
- return 0;
- }
- if (mode === 'vt') {
- const half=cycleLen/2, sg=Math.sign(lc.qrs||1); let dy=0;
- if (cx<half){dy+=40*sg;dy-=(0.5-0.5*Math.cos((cx/half)*Math.PI))*100*lc.qrs;}
- else{dy-=60*sg;dy+=(0.5-0.5*Math.cos(((cx-half)/half)*Math.PI))*100*lc.qrs;}
- return dy;
- }
- if (mode === 'aflutter') {
- const flutterCycle = cycleLen / 2;
- const fp = (cx % flutterCycle) / flutterCycle;
- const saw = fp < 0.4 ? fp/0.4 : -(1-(fp-0.4)/0.6)*0.5;
- let dy = -saw * 14 * Math.abs(lc.qrs || 0.6);
- const qPos = flutterCycle + flutterCycle*0.25;
- if (cx > qPos-4 && cx < qPos+55) {
- const qx = cx - qPos;
- dy += sharp(qx,0,4,4*Math.abs(lc.qrs));
- dy -= sharp(qx,4,8,75*lc.qrs);
- dy += sharp(qx,12,6,10*Math.abs(lc.qrs));
- dy -= bump(qx,26,32,16*lc.t,0.85);
- }
- return dy;
- }
- if (mode === 'afib') {
- let dy=(3*Math.sin(cx*0.35)+1.5*Math.sin(cx*0.7))*Math.abs(lc.qrs);
- dy+=sharp(cx,16,4,4*Math.abs(lc.qrs)); dy-=sharp(cx,20,8,80*lc.qrs);
- dy+=sharp(cx,28,6,12*Math.abs(lc.qrs)); dy-=bump(cx,48,35,15*lc.t,0.8);
- return dy;
- }
- if (mode === 'avblock') {
- let dy=-bump(lx,10,25,10*lc.p);
- const qlx=(cx%(cycleLen*0.6))*(140/(cycleLen*0.6));
- dy-=sharp(qlx,52,8,60*lc.qrs); dy+=sharp(qlx,60,6,40*Math.abs(lc.qrs)); dy-=bump(qlx,90,55,22*lc.t,1.1);
- return dy;
- }
- if (mode === 'mobitz1') {
- const groupLen=4, groupPeriod=cycleLen*groupLen;
- const gt=cx%groupPeriod, beatIdx=Math.floor(gt/cycleLen), pcx=gt%cycleLen;
- const plx=cycleLen<140?pcx*(140/cycleLen):pcx;
- let dy=-bump(plx,10,25,10*lc.p);
- if (beatIdx<3) {
- const prDelays=[cycleLen*0.20, cycleLen*0.32, cycleLen*0.46];
- const qOff=pcx-prDelays[beatIdx];
- if (qOff>=0 && qOff<cycleLen*0.5) {
- dy+=sharp(qOff,0,4,4*Math.abs(lc.qrs)); dy-=sharp(qOff,4,8,80*lc.qrs);
- dy+=sharp(qOff,12,6,12*Math.abs(lc.qrs)); dy-=bump(qOff,30,45,20*lc.t,0.8);
- }
- }
- return dy;
- }
- if (mode === 'mobitz2') {
- const groupLen=2, groupPeriod=cycleLen*groupLen;
- const gt=cx%groupPeriod, beatIdx=Math.floor(gt/cycleLen), pcx=gt%cycleLen;
- const plx=cycleLen<140?pcx*(140/cycleLen):pcx;
- let dy=-bump(plx,10,25,10*lc.p);
- if (beatIdx===0) {
- const qOff=pcx-cycleLen*0.26;
- if (qOff>=0 && qOff<cycleLen*0.5) {
- dy+=sharp(qOff,0,4,4*Math.abs(lc.qrs)); dy-=sharp(qOff,4,10,70*lc.qrs);
- dy+=sharp(qOff,14,8,15*Math.abs(lc.qrs)); dy-=bump(qOff,35,45,20*lc.t,0.8);
- }
- }
- return dy;
- }
- if (mode === 'sinusarr') {
- // На статичній стрічці показуємо репрезентативний нормальний цикл (варіабельність RR
- // найкраще видно на живому моніторі/ритмовій смузі, а не на статичному знімку)
- return getBaseComplex('normal', lx, lc);
- }
- if (mode==='vvi'){ const QS=8,QW=90,w=1.0; if(cx<QS||cx>=QS+QW)return 0; const q=cx-QS; let dy=0; dy-=sharp(q,0,Math.round(20*w),70*lc.qrs); dy-=sharp(q,Math.round(20*w),Math.round(20*w),60*lc.qrs); dy-=bump(q,Math.round(40*w),Math.round(50*w),20*lc.t,1.1); return dy; }
- if (mode==='aai'){ let dy=-bump(lx,5,20,8*lc.p); const QS=55; if(cx>=QS&&cx<QS+55){const q=cx-QS;dy-=sharp(q,0,8,75*lc.qrs);dy-=bump(q,12,35,16*lc.t,0.85);} return dy; }
- if (mode==='ddd'){ let dy=-bump(lx,5,20,8*lc.p); const QS=60,QW=90,w=1.0; if(cx>=QS&&cx<QS+QW){const q=cx-QS;dy-=sharp(q,0,Math.round(20*w),70*lc.qrs);dy-=sharp(q,Math.round(20*w),Math.round(20*w),60*lc.qrs);dy-=bump(q,Math.round(40*w),Math.round(50*w),20*lc.t,1.1);} return dy; }
- if (mode==='crt'){ let dy=-bump(lx,5,20,8*lc.p); const QS=56,QW=72,w=0.78; if(cx>=QS&&cx<QS+QW){const q=cx-QS;dy-=sharp(q,0,Math.round(20*w),70*lc.qrs);dy-=sharp(q,Math.round(20*w),Math.round(20*w),60*lc.qrs);dy-=bump(q,Math.round(40*w),Math.round(50*w),20*lc.t,1.1);} return dy; }
- return 0;
-}
-// Малює спайки стимулятора на canvas стрічки
-function drawStripSpikes(ctx, mode, cycleLen, totalPx, baselineY) {
- if (!['vvi','aai','ddd','crt'].includes(mode)) return;
- ctx.lineWidth = 1.5;
- const spikeH = 38;
- for (let px = 0; px < totalPx; px++) {
- const cx = px % cycleLen;
- if (mode==='vvi' && cx < 3) {
- ctx.strokeStyle='#1ab8ff';
- ctx.beginPath(); ctx.moveTo(px, baselineY+spikeH/2); ctx.lineTo(px, baselineY-spikeH/2); ctx.stroke();
- }
- if ((mode==='aai'||mode==='ddd'||mode==='crt') && cx < 3) {
- ctx.strokeStyle='#f0a500';
- ctx.beginPath(); ctx.moveTo(px, baselineY+spikeH/2); ctx.lineTo(px, baselineY-spikeH/2); ctx.stroke();
- }
- if ((mode==='ddd'||mode==='crt') && cx >= 57 && cx < 60) {
- ctx.strokeStyle='#1ab8ff';
- ctx.beginPath(); ctx.moveTo(px, baselineY+spikeH/2); ctx.lineTo(px, baselineY-spikeH/2); ctx.stroke();
- }
- if (mode==='crt' && cx >= 57 && cx < 60) {
- ctx.strokeStyle='#22d97a';
- ctx.beginPath(); ctx.moveTo(px+3, baselineY+spikeH/2); ctx.lineTo(px+3, baselineY-spikeH/2); ctx.stroke();
- }
- }
-}
-
-// Малює одну комірку відведення (або ритмову смугу)
-function drawStripCell(canvas, leadIdx, isRhythm) {
- const ctx2 = canvas.getContext('2d');
- const W = canvas.width, H = canvas.height;
- if (W===0||H===0) return;
- const baseline = H/2 + 6;
- const mode = currentMode;
- const lc = (LC[mode] || LC['normal'])[leadIdx];
-
- // Цикл у пікселях - підбираємо так щоб виглядало як 25 мм/с
- // При ширині ~220px для 3-колонкової сітки - 2.5 удари виглядають чисто
- const beatsToShow = isRhythm ? 7 : 2.5;
- const cycleLen = Math.round(W / beatsToShow);
- const totalPx = W;
-
- // Паперова сітка
- const small = cycleLen / 14; // ~1мм при 25мм/с
- const big = small * 5;
- ctx2.clearRect(0,0,W,H);
- for (let x=0;x<W;x+=small) {
- const isBig = Math.abs(Math.round(x/big)*big - x) < 0.8;
- ctx2.strokeStyle = isBig ? 'rgba(220,53,69,0.38)' : 'rgba(220,53,69,0.13)';
- ctx2.lineWidth=0.5;
- ctx2.beginPath(); ctx2.moveTo(x,0); ctx2.lineTo(x,H); ctx2.stroke();
- }
- for (let y=0;y<H;y+=small) {
- const isBig = Math.abs(Math.round(y/big)*big - y) < 0.8;
- ctx2.strokeStyle = isBig ? 'rgba(220,53,69,0.38)' : 'rgba(220,53,69,0.13)';
- ctx2.lineWidth=0.5;
- ctx2.beginPath(); ctx2.moveTo(0,y); ctx2.lineTo(W,y); ctx2.stroke();
- }
-
- // Спайки стимулятора
- drawStripSpikes(ctx2, mode, cycleLen, totalPx, baseline);
-
- // ЕКГ-крива
- ctx2.beginPath();
- ctx2.strokeStyle = '#0a2342';
- ctx2.lineWidth = 1.6;
- ctx2.lineJoin = 'round';
- for (let px=0; px<=W; px++) {
- const cx = px % cycleLen;
- const dy = stripGetDY(mode, cx, lc, cycleLen);
- const y = baseline + dy;
- if (px===0) ctx2.moveTo(px, y); else ctx2.lineTo(px, y);
- }
- ctx2.stroke();
+ const base = fitTrace(currentMode, leadIdx, H, mm, H*0.58, gain).base, msPerPx = 40/mm;
+ gen.spikes(0, W*msPerPx).forEach(s => {
+  c.strokeStyle = s.color; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(s.at/msPerPx, base); c.lineTo(s.at/msPerPx, base-s.h*mm); c.stroke();
+ });
+ c.beginPath();
+ c.strokeStyle = '#0a2342'; c.lineWidth = 1.3; c.lineJoin = 'round';
+ for (let x=0;x<=W;x+=0.5) c.lineTo(x, base-gen.at(x*msPerPx, leadIdx).y*mm*gain);
+ c.stroke();
 }
 
 // Будує DOM стрічки і малює всі канваси
@@ -2280,33 +2088,34 @@ function buildAndRenderStrip() {
  // Рендеримо після layout
  requestAnimationFrame(() => {
  requestAnimationFrame(() => {
- cellCanvases.forEach(({cv, i}) => {
- cv.width = cv.offsetWidth || 220;
- cv.height = cv.offsetHeight || 90;
- drawStripCell(cv, i, false);
- });
- rhyCv.width = rhyCv.offsetWidth || 900;
- rhyCv.height = rhyCv.offsetHeight || 90;
- drawStripCell(rhyCv, 1, true); // відведення II
+ // ~2.5 с на відведення, як на стандартній 12-канальній ЕКГ
+ const cw = cellCanvases[0].cv.offsetWidth, ch = cellCanvases[0].cv.offsetHeight;
+ const mm = Math.max(3, cw/62.5);
+ const gain = Math.min(...cellCanvases.map(({i})=>fitTrace(currentMode, i, ch, mm, ch*0.58).gain));
+ const gen = createRhythm(currentMode, ()=>currentHR);
+ gen.prepare(rhyCv.offsetWidth*40/mm+500);
+ document.getElementById('stripScale').textContent = t().scale(10*gain);
+ cellCanvases.forEach(({cv, i}) => drawStripCell(cv, i, gen, mm, gain));
+ drawStripCell(rhyCv, LEAD_IDX.II, gen, mm, gain);
  });
  });
 }
 
+// Під час іспиту стрічка не повинна підказувати відповідь
+function stripRevealsDiagnosis() { return !isExamMode || quizAnswered; }
+
 function updateStripMeta() {
- const d = ecgData[currentLang][currentMode];
- const L = t();
- const hr = parseInt(document.getElementById('hrDisplay').textContent) || d.hr;
- const qrs = ['vvi','ddd','crt','lbbb','rbbb','vt','wpw'].includes(currentMode) ? '>120' : '90';
- const pq = ['avblock'].includes(currentMode) ? '-' : ['wpw'].includes(currentMode) ? '<120' : ['avblock1'].includes(currentMode) ? '>220' : '160';
- const hrLabel = currentLang==='ua' ? 'ЧСС' : 'HR';
- const msLabel = currentLang==='ua' ? 'уд/хв' : 'bpm';
- const msUnit  = currentLang==='ua' ? 'мс' : 'ms';
- document.getElementById('stripMeta').innerHTML =
- `${hrLabel}: <b>${hr}</b> ${msLabel}<br>PQ: ${pq} ${msUnit} · QRS: ${qrs} ${msUnit}`;
- document.getElementById('stripModalTitle').textContent =
- ` ${d.title}`;
- document.getElementById('stripFooterLeft').textContent =
- `${L.stripFooter} · ${d.title}`;
+ const L = t(), open = stripRevealsDiagnosis();
+ const title = open ? ecgData[currentLang][currentMode].title : L.quizTitle;
+ const { pq, qrs } = intervalsOf(currentMode, currentHR);
+ const rate = currentMode==='avblock' && open
+  ? `P: <b>${currentHR}</b> · QRS: <b>${VENTRICULAR_ESCAPE_BPM}</b> ${L.hrUnit}`
+  : `${L.hrLabel} <b>${currentHR}</b> ${L.hrUnit}`;
+ const ms = currentLang==='ua' ? 'мс' : 'ms';
+ document.getElementById('stripMeta').innerHTML = open
+  ? `${rate}<br>PQ: ${pq ? `${pq} ${ms}` : '–'} · QRS: ${qrs} ${ms}` : rate;
+ document.getElementById('stripModalTitle').textContent = title;
+ document.getElementById('stripFooterLeft').textContent = `${L.stripFooter} · ${title}`;
 }
 
 function openStrip() {
@@ -2339,19 +2148,6 @@ function saveStripPNG() {
  oct.fillStyle = '#fffafb';
  oct.fillRect(0, 0, W, H);
 
- // Паперова сітка
- const small = 10, big = 50;
- for (let x=0;x<W;x+=small) {
- oct.strokeStyle = (x%big===0) ? 'rgba(220,53,69,0.38)':'rgba(220,53,69,0.13)';
- oct.lineWidth=0.5;
- oct.beginPath(); oct.moveTo(x,0); oct.lineTo(x,H); oct.stroke();
- }
- for (let y=0;y<H;y+=small) {
- oct.strokeStyle = (y%big===0) ? 'rgba(220,53,69,0.38)':'rgba(220,53,69,0.13)';
- oct.lineWidth=0.5;
- oct.beginPath(); oct.moveTo(0,y); oct.lineTo(W,y); oct.stroke();
- }
-
  // Малюємо всі канваси з DOM на offscreen
  const allCvs = paper.querySelectorAll('canvas');
  allCvs.forEach(cv => {
@@ -2381,13 +2177,13 @@ function saveStripPNG() {
  const rect = rhythmRow.getBoundingClientRect();
  const pRect = paper.getBoundingClientRect();
  oct.fillStyle='rgba(255,250,251,0.8)'; oct.fillRect(rect.left-pRect.left+3, rect.top-pRect.top+2, 80, 14);
- oct.fillStyle='#198754'; oct.fillText('II - ритмова смуга', rect.left-pRect.left+5, rect.top-pRect.top+13);
+ oct.fillStyle='#198754'; oct.fillText(t().stripRhythm, rect.left-pRect.left+5, rect.top-pRect.top+13);
  }
 
  offscreen.toBlob(blob => {
  const a = document.createElement('a');
  a.href = URL.createObjectURL(blob);
- const modeName = ecgData[currentLang][currentMode].title.replace(/\s+/g,'_').replace(/[^a-zA-Zа-яА-ЯіІїЇєЄ0-9_]/g,'');
+ const modeName = (stripRevealsDiagnosis() ? ecgData[currentLang][currentMode].title : t().quizTitle).replace(/\s+/g,'_').replace(/[^a-zA-Zа-яА-ЯіІїЇєЄ0-9_]/g,'');
  a.download = `ECG_${modeName}.png`;
  a.click();
  URL.revokeObjectURL(a.href);
